@@ -10,6 +10,7 @@
 	import CarrySheet from '$lib/components/CarrySheet.svelte';
 	import LookSheet from '$lib/components/LookSheet.svelte';
 	import Sheet from '$lib/components/Sheet.svelte';
+	import HeroBackdrop from '$lib/components/HeroBackdrop.svelte';
 	import HeroSprite from '$lib/components/HeroSprite.svelte';
 	import { heroGear, heroLook } from '$lib/sprite';
 	import { CLASS_MAP } from '$lib/data/classes';
@@ -66,7 +67,7 @@
 		stacks
 	} from '$lib/rules/items';
 	import { SLOTS, displaced, slotOf } from '$lib/rules/slots';
-	import { describeEffects } from '$lib/rules/stats';
+	import { bladesongActive, describeEffects } from '$lib/rules/stats';
 	import type { Character, InventoryItem, Stash } from '$lib/types';
 
 	type Kind = InventoryItem['kind'];
@@ -759,7 +760,7 @@
 {#if view === 'equipped'}
 	<section class="card hero-card" aria-label="{c.name || 'Your character'}'s gear">
 		<div class="stage">
-			<span class="floor" aria-hidden="true"></span>
+			<HeroBackdrop />
 			<div class="hud left">
 				<small>AC</small>
 				<b>{c.ac}</b>
@@ -773,7 +774,7 @@
 				</span>
 			</div>
 			<button type="button" class="hero-look" aria-label="{heroLabel}. Change how they look." onclick={() => (lookOpen = true)}>
-				<HeroSprite gear={kit} {look} label={heroLabel} />
+				<HeroSprite gear={kit} {look} label={heroLabel} song={bladesongActive(c)} />
 			</button>
 			<button type="button" class="look-btn" onclick={() => (lookOpen = true)}>Look</button>
 		</div>
@@ -1171,17 +1172,8 @@
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		height: 236px;
-		padding-bottom: 12px;
-		background: var(--color-stage);
-	}
-
-	.floor {
-		position: absolute;
-		inset: auto 0 0;
-		height: 34px;
-		background: var(--color-stage-floor);
-		border-top: 4px solid var(--color-stage-edge);
+		height: 244px;
+		padding-bottom: 3px;
 	}
 
 	.hud {

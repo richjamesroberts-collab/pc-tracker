@@ -6,6 +6,7 @@
 	"scripts": {
 		"data": "node scripts/build-data.mjs",
 		"spells": "node scripts/build-data.mjs",
+		"hero": "node scripts/hero-art.mjs",
 		"dev": "vite dev",
 		"dev:phone": "vite dev --host",
 		"build": "vite build",

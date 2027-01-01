@@ -183,12 +183,13 @@ function wildShape(v: unknown): Pick<Character, 'wildShape'> {
 	};
 }
 
-/** The pixel hero's skin and hair colours, kept only when they're ones we know. */
+/** The hero's skin and hair colours and build, kept only when they're ones we know. */
 function look(v: unknown): Pick<Character, 'look'> {
 	if (!isObj(v)) return {};
 	const out: NonNullable<Character['look']> = {};
 	if ((SKIN_TONES as readonly unknown[]).includes(v.skin)) out.skin = v.skin as string;
 	if ((HAIR_TONES as readonly unknown[]).includes(v.hair)) out.hair = v.hair as string;
+	if (v.build === 'f' || v.build === 'm') out.build = v.build;
 	return Object.keys(out).length ? { look: out } : {};
 }
 
