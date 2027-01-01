@@ -25,7 +25,7 @@ class Session {
 	character = $state<Character | null>(null);
 	toast = $state<Toast | null>(null);
 	concentrationCheck = $state<ConcentrationCheck | null>(null);
-	/** What the pixel hero is acting out just now. */
+	/** What the hero is acting out just now. */
 	heroAct = $state<HeroAct | null>(null);
 
 	private heroTimer: ReturnType<typeof setTimeout> | undefined;
@@ -65,7 +65,7 @@ class Session {
 		return result;
 	}
 
-	/** Have the pixel hero act something out, in the colour of the feature, item or spell's animation. */
+	/** Have the hero act something out, in the colour of the feature, item or spell's animation. */
 	act(pose: HeroPose, fx?: UseFx): void {
 		clearTimeout(this.heroTimer);
 		this.heroAct = { pose, tint: heroTint(pose, fx), n: (this.heroAct?.n ?? 0) + 1 };

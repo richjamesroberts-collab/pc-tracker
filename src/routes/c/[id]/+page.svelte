@@ -284,72 +284,75 @@
 	</div>
 {/if}
 
-<div class="vitals-row" class:down>
-	<div class="card ac-card">
+<!-- The hero on a stage with hit points and AC; at 0 HP it lies flat, and death saves take the place of hit points. -->
+<section class="card hp {hpFx ? `fx-${hpFx.kind}` : ''}" class:down aria-label="Hit points and armor class" bind:this={hpCard}>
+	<div class="stage">
 		<HeroStage />
+		{#if !down}
+			<div class="panel hp-panel" class:long={hp.max >= 100}>
+				<div class="hp-head">
+					<h2 class="label">Hit points</h2>
+					{#if c.tempHp > 0}
+						{#key hpFx?.n}<span class="temp-chip" class:pulse={hpFx?.kind === 'temp'}>+{c.tempHp} temp</span>{/key}
+					{/if}
+				</div>
+				<p class="hp-num">
+					{#key hpFx?.n}<span class="cur" class:pulse={hpFx?.kind === 'heal'} class:hit={hpFx?.kind === 'damage'}>{hp.current}</span>{/key}<span class="max">/ {hp.max}</span>
+				</p>
+				<div class="bar" aria-hidden="true">
+					<div class="fill {hpTone}" style:width="{hpPct}%"></div>
+					<div class="fill temp" style:width="{tempPct}%"></div>
+				</div>
+			</div>
+		{/if}
 		<button
 			type="button"
-			class="ac"
+			class="panel ac"
 			aria-label="Armor class {ac}. Tap to {shaped ? 'see how' : 'change'}."
 			onclick={() => (shaped ? (formAcOpen = true) : (acOpen = true))}
 		>
-			<AcShield {ac} />
-			<span class="ac-words">
-				<span class="label">Armor class</span>
-				<span class="ac-hint">{shaped ? 'Tap for details' : 'Tap to change'}</span>
-			</span>
+			<AcShield {ac} size={down ? 54 : 46} />
+			{#if !down}
+				<span class="ac-words">
+					<span class="label">Armor class</span>
+					<span class="ac-hint">{shaped ? 'Tap for details' : 'Tap to change'}</span>
+				</span>
+			{/if}
 		</button>
 	</div>
-	{#if down}
-		<DeathSaves onheal={() => openHp('heal')} ondamage={() => openHp('damage')} />
-	{:else}
-		<section
-			class="card hp {hpFx ? `fx-${hpFx.kind}` : ''}"
-			aria-labelledby="hp-title"
-			bind:this={hpCard}
-		>
-			<div class="hp-head">
-				<h2 id="hp-title" class="label">Hit points</h2>
-				{#if c.tempHp > 0}
-					{#key hpFx?.n}<span class="temp-chip" class:pulse={hpFx?.kind === 'temp'}>+{c.tempHp} temp</span>{/key}
-				{/if}
-			</div>
-			<p class="hp-num">
-				{#key hpFx?.n}<span class="cur" class:pulse={hpFx?.kind === 'heal'} class:hit={hpFx?.kind === 'damage'}>{hp.current}</span>{/key}<span class="max">/ {hp.max}</span>
-			</p>
-			<div class="bar" aria-hidden="true">
-				<div class="fill {hpTone}" style:width="{hpPct}%"></div>
-				<div class="fill temp" style:width="{tempPct}%"></div>
-			</div>
-			<div class="hp-buttons">
-				<button type="button" class="hit" onclick={() => openHp('damage')}>Damage</button>
-				<button type="button" class="heal" onclick={() => openHp('heal')}>Heal</button>
-				<button type="button" class="temp" onclick={() => openHp('temp')}>Temp HP</button>
-			</div>
-			{#if hpFx?.kind === 'damage'}
-				{#key hpFx.n}
-					<span class="hit-fx" aria-hidden="true">
-						<span class="flash"></span>
-						{#each [24, 50, 76] as x, i (x)}
-							<span class="slash" style:left="{x}%" style:animation-delay="{i * 70}ms"></span>
-						{/each}
-						<span class="loss">−{hpFx.amount}</span>
-					</span>
-				{/key}
-			{:else if hpFx}
-				{#key hpFx.n}
-					<span class="heal-fx" class:temp={hpFx.kind === 'temp'} aria-hidden="true">
-						<span class="glow"></span>
-						<span class="gain">+{hpFx.amount}{hpFx.kind === 'temp' ? ' temp' : ''}</span>
-						{#each [18, 38, 62, 82] as x, i (x)}
-							<span class="spark" style:left="{x}%" style:animation-delay="{i * 90}ms">+</span>
-						{/each}
-					</span>
-				{/key}
-			{/if}
-		</section>
+	{#if !down}
+		<div class="hp-buttons">
+			<button type="button" class="hit" onclick={() => openHp('damage')}>Damage</button>
+			<button type="button" class="heal" onclick={() => openHp('heal')}>Heal</button>
+			<button type="button" class="temp" onclick={() => openHp('temp')}>Temp HP</button>
+		</div>
+		{#if hpFx?.kind === 'damage'}
+			{#key hpFx.n}
+				<span class="hit-fx" aria-hidden="true">
+					<span class="flash"></span>
+					{#each [24, 50, 76] as x, i (x)}
+						<span class="slash" style:left="{x}%" style:animation-delay="{i * 70}ms"></span>
+					{/each}
+					<span class="loss">−{hpFx.amount}</span>
+				</span>
+			{/key}
+		{:else if hpFx}
+			{#key hpFx.n}
+				<span class="heal-fx" class:temp={hpFx.kind === 'temp'} aria-hidden="true">
+					<span class="glow"></span>
+					<span class="gain">+{hpFx.amount}{hpFx.kind === 'temp' ? ' temp' : ''}</span>
+					{#each [18, 38, 62, 82] as x, i (x)}
+						<span class="spark" style:left="{x}%" style:animation-delay="{i * 90}ms">+</span>
+					{/each}
+				</span>
+			{/key}
+		{/if}
 	{/if}
-</div>
+</section>
+
+{#if down}
+	<div class="saves"><DeathSaves onheal={() => openHp('heal')} ondamage={() => openHp('damage')} /></div>
+{/if}
 
 <DefensesCard form={shaped} />
 
@@ -645,39 +648,65 @@
 		font-weight: 800;
 	}
 
-	/* The hero over AC on the left (a third of the row at most), hit points or death saves on the right. */
-	.vitals-row {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-		gap: 10px;
-		align-items: stretch;
+	.shape-bar + .hp {
+		margin-top: 10px;
 	}
 
-	.ac-card {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		min-width: 0;
-		padding: 6px;
+	.stage {
+		container-type: inline-size;
+		position: relative;
+		height: 244px;
+		border-radius: 17px 17px 0 0;
+		overflow: hidden;
+	}
+
+	.hp.down .stage {
+		height: 124px;
+		border-radius: 17px;
+	}
+
+	/* A boxed caption on the stage, like a comic's. */
+	.panel {
+		position: absolute;
+		right: 14px;
+		width: 48%;
+		max-width: 200px;
+		background: var(--color-surface);
+		border: 2px solid var(--color-text);
+		border-radius: 12px;
+		box-shadow: 3px 3px 0 var(--color-text);
+		color: var(--color-text);
+	}
+
+	.hp-panel {
+		top: 14px;
+		padding: 9px 12px 12px;
+	}
+
+	.hp-panel .label {
+		font-size: 11px;
+		white-space: nowrap;
 	}
 
 	.ac {
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 4px;
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: transparent;
-		color: var(--color-text);
+		gap: 8px;
+		bottom: 14px;
+		padding: 5px 8px;
 		font-weight: 400;
+		text-align: left;
+	}
+
+	.down .ac {
+		top: 14px;
+		bottom: auto;
+		width: auto;
 	}
 
 	.ac-words {
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		white-space: nowrap;
 	}
 
@@ -685,21 +714,8 @@
 		font-size: 10px;
 	}
 
-	/* Death saves need the full width, so AC drops below as a strip. */
-	.vitals-row.down {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.vitals-row.down .ac-card {
-		order: 2;
-		flex-direction: row;
-		gap: 12px;
-		padding-right: 16px;
-	}
-
-	.vitals-row.down .ac {
-		flex-direction: row;
-		gap: 10px;
+	.saves {
+		margin-top: 10px;
 	}
 
 	.ac:active :global(.shield) {
@@ -742,7 +758,6 @@
 	.hp {
 		position: relative;
 		min-width: 0;
-		padding: 14px;
 		transition: box-shadow 0.4s;
 	}
 
@@ -791,10 +806,11 @@
 
 	.loss {
 		position: absolute;
-		right: 14px;
-		top: 34px;
+		right: 20px;
+		top: 134px;
 		font-family: var(--font-display);
 		font-size: 34px;
+		line-height: 1;
 		font-weight: 900;
 		color: var(--color-hit);
 		opacity: 0;
@@ -903,10 +919,11 @@
 
 	.gain {
 		position: absolute;
-		right: 14px;
-		top: 34px;
+		right: 20px;
+		top: 134px;
 		font-family: var(--font-display);
 		font-size: 34px;
+		line-height: 1;
 		font-weight: 900;
 		color: var(--color-heal);
 		opacity: 0;
@@ -934,7 +951,7 @@
 	}
 
 	.heal-fx.temp .gain {
-		top: 40px;
+		top: 138px;
 		font-size: 26px;
 	}
 
@@ -1055,12 +1072,15 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		gap: 4px;
+		height: 20px;
 	}
 
 	.temp-chip {
-		font-size: 13px;
+		font-size: 11px;
 		font-weight: 700;
-		padding: 3px 10px;
+		padding: 1px 7px;
+		white-space: nowrap;
 		border-radius: 999px;
 		background: var(--color-conc-bg);
 		border: 1px solid var(--color-conc-edge);
@@ -1071,22 +1091,68 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 6px;
-		margin-top: 4px;
+		gap: 5px;
+		margin-top: 2px;
 		font-family: var(--font-display);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.cur {
-		font-size: 64px;
+		font-size: 52px;
 		font-weight: 900;
 		line-height: 1;
 	}
 
 	.max {
-		font-size: 28px;
+		font-size: 22px;
 		font-weight: 800;
 		color: var(--color-text-faint);
+	}
+
+	/* Three figures on both sides still fit one line. */
+	.long .cur {
+		font-size: 42px;
+	}
+
+	.long .max {
+		font-size: 18px;
+	}
+
+	/* The smallest phones */
+	@container (max-width: 320px) {
+		.hp-panel {
+			padding: 9px 8px 10px;
+		}
+
+		.hp-panel .label,
+		.temp-chip {
+			font-size: 10px;
+			letter-spacing: 0;
+			padding-inline: 0;
+		}
+
+		.temp-chip {
+			padding-inline: 5px;
+		}
+
+		.long .cur {
+			font-size: 34px;
+		}
+
+		.long .max {
+			font-size: 15px;
+		}
+
+		.ac {
+			gap: 4px;
+			padding: 5px 4px;
+		}
+
+		.ac .label,
+		.ac-hint {
+			font-size: 9.5px;
+			letter-spacing: 0;
+		}
 	}
 
 	.bar {
@@ -1115,17 +1181,11 @@
 		opacity: 0.55;
 	}
 
-	/* Damage and Heal side by side, Temp HP across the bottom, so they fit a narrow column. */
 	.hp-buttons {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
-		margin-top: 14px;
-	}
-
-	.hp-buttons .temp {
-		grid-column: 1 / -1;
-		height: 44px;
+		padding: 12px;
 	}
 
 	.hp-buttons button {

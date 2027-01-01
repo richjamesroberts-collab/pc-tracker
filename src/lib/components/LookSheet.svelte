@@ -1,13 +1,14 @@
 <script lang="ts">
 	import Sheet from './Sheet.svelte';
+	import HeroBackdrop from './HeroBackdrop.svelte';
 	import HeroSprite from './HeroSprite.svelte';
 	import { session } from '$lib/session.svelte';
 	import { CLASS_MAP } from '$lib/data/classes';
 	import { raceLabel } from '$lib/data/races';
-	import { GENDERS, HAIR_TONES, SKIN_TONES, heroGear, heroLook, raceLook } from '$lib/sprite';
+	import { BUILDS, GENDERS, HAIR_TONES, SKIN_TONES, heroGear, heroLook, raceLook, type Build } from '$lib/sprite';
 	import type { Character, Gender } from '$lib/types';
 
-	/** How the pixel hero looks: gender, then skin and hair colours over the race's. */
+	/** How the hero looks: gender (and build, when that doesn't say), then skin and hair colours over the race's. */
 	let { open, onclose }: { open: boolean; onclose: () => void } = $props();
 
 	const c = $derived(session.character as Character);
@@ -20,6 +21,12 @@
 		session.mutate(g ? `Gender: ${GENDERS.find((x) => x.key === g)!.label}` : 'Gender not set', (d) => {
 			if (g) d.gender = g;
 			else delete d.gender;
+		});
+	}
+
+	function setBuild(build: Build) {
+		session.mutate(`Build: ${BUILDS.find((x) => x.key === build)!.label}`, (d) => {
+			d.look = { ...d.look, build };
 		});
 	}
 
@@ -37,11 +44,11 @@
 
 <Sheet {open} {onclose} label="Look">
 	<h2>Look</h2>
-	<p class="hint">Drawn on PC Equipped as {raceName} {CLASS_MAP.get(c.classKey)?.name ?? ''}, in the race's colours unless you pick others.</p>
+	<p class="hint">Drawn on Vitals and PC Equipped as {raceName} {CLASS_MAP.get(c.classKey)?.name ?? ''}, in the race's colours unless you pick others.</p>
 
 	<div class="stage">
-		<span class="floor" aria-hidden="true"></span>
-		<HeroSprite gear={heroGear(c)} {look} px={4} label="{c.name || 'Your character'} as drawn" />
+		<HeroBackdrop />
+		<HeroSprite gear={heroGear(c)} {look} height={200} label="{c.name || 'Your character'} as drawn" />
 	</div>
 
 	<h3 class="label">Gender</h3>
@@ -52,7 +59,16 @@
 		{/each}
 	</div>
 
-	{#each [{ part: 'skin', tones: SKIN_TONES, own: c.look?.skin, def: race.skin, title: race.face || race.style === 'none' ? 'Skin, scales or fur' : 'Skin' }, { part: 'hair', tones: HAIR_TONES, own: c.look?.hair, def: race.hair, title: race.style === 'feathers' ? 'Feathers' : 'Hair' }] as const as row (row.part)}
+	{#if c.gender !== 'female' && c.gender !== 'male'}
+		<h3 class="label">Build</h3>
+		<div class="seg two" role="group" aria-label="Build">
+			{#each BUILDS as b (b.key)}
+				<button type="button" aria-pressed={look.build === b.key} onclick={() => setBuild(b.key)}>{b.label}</button>
+			{/each}
+		</div>
+	{/if}
+
+	{#each [{ part: 'skin', tones: SKIN_TONES, own: c.look?.skin, def: race.skin, title: race.coat ? 'Skin, scales or fur' : 'Skin' }, { part: 'hair', tones: HAIR_TONES, own: c.look?.hair, def: race.hair, title: race.coat === 'feathers' ? 'Feathers' : 'Hair' }] as const as row (row.part)}
 		<h3 class="label">{row.title}</h3>
 		<div class="swatches" role="group" aria-label={row.title}>
 			<button type="button" class="swatch race" aria-pressed={!row.own} onclick={() => setTone(row.part, undefined)}>
@@ -93,19 +109,10 @@
 		justify-content: center;
 		align-items: flex-end;
 		margin-top: 12px;
-		height: 190px;
-		padding-bottom: 10px;
+		height: 204px;
+		padding-bottom: 3px;
 		border-radius: 12px;
 		overflow: hidden;
-		background: var(--color-stage);
-	}
-
-	.floor {
-		position: absolute;
-		inset: auto 0 0;
-		height: 28px;
-		background: var(--color-stage-floor);
-		border-top: 4px solid var(--color-stage-edge);
 	}
 
 	h3 {
@@ -117,6 +124,10 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 6px;
 		margin-top: 6px;
+	}
+
+	.seg.two {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	.seg button {

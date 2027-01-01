@@ -1,0 +1,764 @@
+{
+	"version": "9d7a037793",
+	"files": {
+		"emblems": [
+			"artificer",
+			"barbarian",
+			"bard",
+			"cleric",
+			"druid",
+			"fighter",
+			"monk",
+			"paladin",
+			"ranger",
+			"rogue",
+			"sorcerer",
+			"warlock",
+			"wizard"
+		],
+		"races/aarakocra.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/aarakocra.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/aasimar.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/aasimar.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/airgen.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/airgen.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/bugbear.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/bugbear.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/centaur.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/centaur.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/changeling.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/changeling.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/deepgnome.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/deepgnome.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/dragonborn.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/dragonborn.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/duergar.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/duergar.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/dwarf.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/dwarf.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/earthgen.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/earthgen.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/elf.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/elf.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/fairy.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/fairy.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/fin.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/fin.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/firbolg.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/firbolg.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/firegen.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/firegen.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/gith.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/gith.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/gnome.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/gnome.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/goblin.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/goblin.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/goliath.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/goliath.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/halfelf.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/halfelf.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/halfling.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/halfling.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/harengon.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/harengon.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/hobgoblin.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/hobgoblin.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/kenku.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/kenku.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/kobold.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/kobold.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/lizardfolk.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/lizardfolk.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/minotaur.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/minotaur.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/orc.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/orc.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/satyr.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/satyr.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/shifter.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/shifter.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tabaxi.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tabaxi.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tiefling.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tiefling.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tortle.f": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/tortle.m": [
+			"back",
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/watergen.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/watergen.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/yuanti.f": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"races/yuanti.m": [
+			"body",
+			"front",
+			"hair",
+			"hide",
+			"skin"
+		],
+		"sf": [
+			"amulet",
+			"artificer",
+			"barbarian",
+			"bard",
+			"belt",
+			"body",
+			"boots",
+			"bow-back",
+			"bracers",
+			"cleric",
+			"cloak-back",
+			"cloak-front",
+			"druid",
+			"fighter",
+			"fist",
+			"gaunt",
+			"goggles",
+			"hair",
+			"helm",
+			"hide-artificer",
+			"hide-barbarian",
+			"hide-boots-near",
+			"hide-boots",
+			"hide-druid",
+			"hide-fighter",
+			"hide-helm",
+			"hide-light",
+			"hide-medium",
+			"hide-monk",
+			"hide-plate",
+			"hide-ranger",
+			"hide-rogue",
+			"hide-sorcerer",
+			"light",
+			"medium",
+			"monk",
+			"mrobe",
+			"pack-back",
+			"pack-front",
+			"paladin",
+			"plate",
+			"pouch",
+			"ranger",
+			"ring",
+			"rogue",
+			"sack-back",
+			"shield",
+			"skin",
+			"sorcerer",
+			"sword",
+			"tabard",
+			"warlock",
+			"what",
+			"wizard"
+		],
+		"sm": [
+			"amulet",
+			"artificer",
+			"barbarian",
+			"bard",
+			"belt",
+			"body",
+			"boots",
+			"bow-back",
+			"bracers",
+			"cleric",
+			"cloak-back",
+			"cloak-front",
+			"druid",
+			"fighter",
+			"fist",
+			"gaunt",
+			"goggles",
+			"hair",
+			"helm",
+			"hide-artificer",
+			"hide-barbarian",
+			"hide-boots-near",
+			"hide-boots",
+			"hide-cleric",
+			"hide-druid",
+			"hide-fighter",
+			"hide-helm",
+			"hide-light",
+			"hide-medium",
+			"hide-monk",
+			"hide-mrobe",
+			"hide-paladin",
+			"hide-plate",
+			"hide-ranger",
+			"hide-rogue",
+			"hide-sorcerer",
+			"hide-warlock",
+			"hide-wizard",
+			"light",
+			"medium",
+			"monk",
+			"mrobe",
+			"pack-back",
+			"pack-front",
+			"paladin",
+			"plate",
+			"pouch",
+			"ranger",
+			"ring",
+			"rogue",
+			"sack-back",
+			"shield",
+			"skin-barbarian",
+			"skin",
+			"sorcerer",
+			"sword",
+			"tabard",
+			"warlock",
+			"what",
+			"wizard"
+		],
+		"tf": [
+			"amulet",
+			"artificer",
+			"barbarian",
+			"bard",
+			"belt",
+			"body",
+			"boots",
+			"bow-back",
+			"bracers",
+			"cleric",
+			"cloak-back",
+			"cloak-front",
+			"druid",
+			"fighter",
+			"fist",
+			"gaunt",
+			"goggles",
+			"hair",
+			"helm",
+			"hide-artificer",
+			"hide-barbarian",
+			"hide-boots-near",
+			"hide-boots",
+			"hide-druid",
+			"hide-helm",
+			"hide-medium",
+			"hide-paladin",
+			"hide-plate",
+			"hide-ranger",
+			"hide-rogue",
+			"light",
+			"medium",
+			"monk",
+			"mrobe",
+			"pack-back",
+			"pack-front",
+			"paladin",
+			"plate",
+			"pouch",
+			"ranger",
+			"ring",
+			"rogue",
+			"sack-back",
+			"shield",
+			"skin",
+			"sorcerer",
+			"sword",
+			"tabard",
+			"warlock",
+			"what",
+			"wizard"
+		],
+		"tm": [
+			"amulet",
+			"artificer",
+			"barbarian",
+			"bard",
+			"belt",
+			"body",
+			"boots",
+			"bow-back",
+			"bracers",
+			"cleric",
+			"cloak-back",
+			"cloak-front",
+			"druid",
+			"fighter",
+			"fist",
+			"gaunt",
+			"goggles",
+			"hair",
+			"helm",
+			"hide-artificer",
+			"hide-barbarian",
+			"hide-boots-near",
+			"hide-boots",
+			"hide-druid",
+			"hide-fighter",
+			"hide-helm",
+			"hide-medium",
+			"hide-paladin",
+			"hide-plate",
+			"hide-ranger",
+			"hide-rogue",
+			"light",
+			"medium",
+			"monk",
+			"mrobe",
+			"pack-back",
+			"pack-front",
+			"paladin",
+			"plate",
+			"pouch",
+			"ranger",
+			"ring",
+			"rogue",
+			"sack-back",
+			"shield",
+			"skin-barbarian",
+			"skin",
+			"sorcerer",
+			"sword",
+			"tabard",
+			"warlock",
+			"what",
+			"wizard"
+		]
+	}
+}

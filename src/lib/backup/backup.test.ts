@@ -321,11 +321,11 @@ describe('how the hero looks', () => {
 		const c = readBackup({
 			app: APP_ID,
 			schemaVersion: 1,
-			character: { id: 'a', name: 'X', classKey: 'fighter', gender: 'female', look: { skin: 'teal', hair: 'plaid' } }
+			character: { id: 'a', name: 'X', classKey: 'fighter', gender: 'female', look: { skin: 'teal', hair: 'plaid', build: 'm' } }
 		});
 		expect(c.gender).toBe('female');
-		expect(c.look).toEqual({ skin: 'teal' });
-		expect(readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'fighter', gender: 'robot', look: { hair: 1 } } })).not.toHaveProperty('look');
+		expect(c.look).toEqual({ skin: 'teal', build: 'm' });
+		expect(readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'fighter', gender: 'robot', look: { hair: 1, build: 'x' } } })).not.toHaveProperty('look');
 	});
 });
 

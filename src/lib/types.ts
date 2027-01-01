@@ -454,10 +454,13 @@ export interface Character {
 	/** 'variant': the PHB's variant encumbrance (speed drops at 5 and 10 × STR); otherwise only carrying capacity counts. */
 	encumbranceRule?: 'variant';
 
-	/** The character's gender, for how the pixel hero is drawn (unset draws it in between). */
+	/** The character's gender, for how the hero is drawn. */
 	gender?: Gender;
-	/** Skin and hair colours the player picked for the pixel hero, over the race's (keys of `SKIN_TONES`/`HAIR_TONES` in sprite.ts). */
-	look?: { skin?: string; hair?: string };
+	/**
+	 * Skin and hair colours the player picked for the hero, over the race's (keys of `SKIN_TONES`/`HAIR_TONES` in
+	 * sprite.ts), and which figure to draw (feminine or masculine) when the gender doesn't say.
+	 */
+	look?: { skin?: string; hair?: string; build?: 'f' | 'm' };
 
 	notes: string;
 	createdAt: string;
