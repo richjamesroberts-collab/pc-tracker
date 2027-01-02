@@ -256,6 +256,7 @@ describe('experience, proficiencies, senses and weapons', () => {
 						effects: { attack: 1, damage: 1 }
 					},
 					{ id: 'r', name: 'Ring of Cold Resistance', attunement: true, attuned: true, effects: { resist: ['cold', 4], immune: [] } },
+					{ id: 'b', name: 'Bracers of Archery', effects: { weaponTraining: { weapons: ['longbow', 3], damage: 2 } } },
 					{ id: 'j', name: 'Stick', weapon: { base: 'stick', category: 'exotic' }, equipped: true }
 				]
 			}
@@ -272,8 +273,9 @@ describe('experience, proficiencies, senses and weapons', () => {
 			weapon: { base: 'longsword', ranged: false, properties: ['versatile'], versatile: '1d10' },
 			effects: { attack: 1, damage: 1 }
 		});
-		expect(c.items[2].weapon).toBeUndefined();
-		expect(c.items[2].equipped).toBeUndefined();
+		expect(c.items[2].effects).toEqual({ weaponTraining: { weapons: ['longbow'], damage: 2 } });
+		expect(c.items[3].weapon).toBeUndefined();
+		expect(c.items[3].equipped).toBeUndefined();
 	});
 });
 

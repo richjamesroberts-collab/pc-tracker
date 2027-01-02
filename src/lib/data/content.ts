@@ -201,6 +201,7 @@ function copyEffects(e: ItemEffects | undefined): ItemEffects {
 		...e,
 		...(e.set ? { set: { ...e.set } } : {}),
 		...(e.add ? { add: { ...e.add } } : {}),
+		...(e.weaponTraining ? { weaponTraining: { ...e.weaponTraining, weapons: [...e.weaponTraining.weapons] } } : {}),
 		...(e.resist ? { resist: [...e.resist] } : {}),
 		...(e.immune ? { immune: [...e.immune] } : {}),
 		...(e.conditionImmune ? { conditionImmune: [...e.conditionImmune] } : {})
@@ -380,8 +381,9 @@ export function fillItemDetails(c: Character, magic: Map<string, MagicItem>, gea
  * 6: how an item is used (the actions its description names, and whether it's used up), and a healer's kit's ten uses.
  * 7: containers (what a pouch, sack or Bag of Holding holds), and weights on entries saved without one.
  * 8: containers on the character are equipped (only equipped ones take things), and coin containers keep their coins.
+ * 9: Bracers of Archery's longbow and shortbow proficiency and damage.
  */
-export const ITEM_DATA_VERSION = 8;
+export const ITEM_DATA_VERSION = 9;
 
 /** Whether the character has bundled items whose copies may be missing fields added since. */
 export const needsItemData = (c: Character) => (c.itemDataVersion ?? 0) < ITEM_DATA_VERSION && c.items.some((i) => i.ref);
@@ -402,6 +404,7 @@ export function fillItemData(c: Character, magic: Map<string, MagicItem>, gear: 
 		const e = 'effects' in data ? data.effects : undefined;
 		if (i.effects && e?.attack && i.effects.attack === undefined) i.effects.attack = e.attack;
 		if (i.effects && e?.damage && i.effects.damage === undefined) i.effects.damage = e.damage;
+		if (i.effects && e?.weaponTraining && !i.effects.weaponTraining) i.effects.weaponTraining = copyEffects(e).weaponTraining;
 		if (i.ref === 'rod of alertness|dmg' && i.effects?.ac) delete i.effects.ac;
 		for (const k of ['resist', 'immune', 'conditionImmune'] as const) {
 			if (i.effects && e?.[k] && i.effects[k] === undefined) i.effects[k] = [...e[k]];

@@ -6,7 +6,7 @@
 	import { proficiencyBonus } from '$lib/rules/features';
 	import { signedMod } from '$lib/rules/abilities';
 	import { FIGHTING_STYLE_MAP } from '$lib/rules/attacks';
-	import { proficiencyLabel, proficiencyList, weaponProficiencies } from '$lib/rules/proficiency';
+	import { itemWeaponSources, proficiencyLabel, proficiencyList, weaponProficiencies } from '$lib/rules/proficiency';
 	import { senses } from '$lib/rules/senses';
 	import { languageList, toolLabel, toolList } from '$lib/rules/tools';
 	import type { Character } from '$lib/types';
@@ -68,7 +68,7 @@
 				.map((o) => ({ name: o.name, meta: '', text: optionData.get(o.ref)?.text ?? '' }))
 		}))
 	].filter((g) => g.list.length));
-	const weapons = $derived(proficiencyList(weaponProficiencies(c)).map(proficiencyLabel));
+	const weapons = $derived(proficiencyList([...weaponProficiencies(c), ...itemWeaponSources(c).flatMap((s) => s.weapons)]).map(proficiencyLabel));
 	const tools = $derived(toolList(c).map(toolLabel));
 	const languages = $derived(languageList(c));
 	const styles = $derived(c.fightingStyles.map((k) => FIGHTING_STYLE_MAP.get(k)).filter((s) => !!s));

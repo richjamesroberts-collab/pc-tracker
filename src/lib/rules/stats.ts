@@ -477,6 +477,10 @@ export function describeEffects(i: InventoryItem): string {
 		if (e.attack) out.push(`Attack ${signedMod(e.attack)}`);
 		if (e.damage) out.push(`Damage ${signedMod(e.damage)}`);
 	}
+	if (e.weaponTraining) {
+		const { weapons, damage } = e.weaponTraining;
+		out.push(`Proficient with ${weapons.join(' and ')}${damage ? `, damage ${signedMod(damage)} with them` : ''}`);
+	}
 	if (e.spellDc) out.push(`Spell save DC ${signedMod(e.spellDc)}`);
 	return out.join(' · ');
 }

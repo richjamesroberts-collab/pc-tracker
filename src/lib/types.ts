@@ -102,6 +102,8 @@ export interface ItemEffects {
 	/** Magic weapons: bonus to attack and damage rolls (+1 Weapon). */
 	attack?: number;
 	damage?: number;
+	/** Worn items that help with certain weapons: proficiency with them, and bonus damage (Bracers of Archery). */
+	weaponTraining?: { weapons: string[]; damage: number };
 	/** Damage types resisted (lowercase: "fire"). */
 	resist?: string[];
 	/** Damage types the wearer is immune to. */

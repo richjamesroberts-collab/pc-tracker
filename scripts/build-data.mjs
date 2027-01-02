@@ -886,6 +886,8 @@ function itemEffects(i, type, text) {
 	if (bonus(i.bonusSpellAttack)) e.spellAttack = bonus(i.bonusSpellAttack);
 	if (bonus(i.bonusSpellSaveDc)) e.spellDc = bonus(i.bonusSpellSaveDc);
 	if (i.name === 'Bracers of Defense') e.unarmoredOnly = true;
+	// The weapons are only named in the text.
+	if (i.name === 'Bracers of Archery') e.weaponTraining = { weapons: ['longbow', 'shortbow'], damage: bonus(i.bonusWeaponDamage) };
 	// Damage resistances and immunities while the item is in use. Potions last an hour after drinking, so
 	// carrying one doesn't count.
 	if (i.type?.split('|')[0] !== 'P') Object.assign(e, defensesOf(i));

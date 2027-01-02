@@ -988,6 +988,21 @@ describe('attacks', () => {
 		expect(attacks(fighter({ items: [unattuned] }))[0].toHit).toBe(6);
 	});
 
+	it('adds Bracers of Archery to longbows and shortbows while worn and attuned', () => {
+		const bracers = (o: Partial<InventoryItem> = {}) =>
+			magic('Bracers of Archery', { weaponTraining: { weapons: ['longbow', 'shortbow'], damage: 2 } }, { kind: 'magic', type: 'Wondrous item', equipped: true, ...o });
+		const wizard = (b: InventoryItem) =>
+			attacks(pc({ classKey: 'wizard', level: 5, abilities: scores({ dex: 14 }), items: [wielded(LONGBOW), wielded(DAGGER), b] }));
+		const [bow, dagger] = wizard(bracers());
+		expect(bow).toMatchObject({ proficient: true, toHit: 5, damage: '1d8 + 4 piercing', damageBonus: 4 });
+		expect(bow.hitParts[1].from).toMatch(/^Bracers of Archery: Longbow/);
+		expect(bow.damageParts.at(-1)).toMatchObject({ label: 'Bracers of Archery', value: '+2' });
+		expect(dagger.damage).toBe('1d4 + 2 piercing');
+		for (const off of [{ equipped: false }, { attuned: false }]) {
+			expect(wizard(bracers(off))[0]).toMatchObject({ proficient: false, toHit: 2, damage: '1d8 + 2 piercing' });
+		}
+	});
+
 	it('applies Archery, Dueling and Two-Weapon Fighting', () => {
 		const archer = attacks(fighter({ fightingStyles: ['archery'], items: [wielded(LONGBOW), wielded(LONGSWORD)] }));
 		expect(archer[0].toHit).toBe(2 + 3 + 2);

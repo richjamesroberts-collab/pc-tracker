@@ -1,7 +1,7 @@
 import type { Ability, Character, ItemWeapon } from '$lib/types';
 import { ABILITY_SHORT, abilityMod, signedMod } from './abilities';
 import { isActive } from './items';
-import { isProficient, proficiencyLabel, weaponProficiencySources } from './proficiency';
+import { isProficient, itemWeaponSources, proficiencyLabel, weaponProficiencySources } from './proficiency';
 import { proficiencyBonus } from './spellcasting';
 import { abilityBreakdown, bladesongActive, bladesongBonus, scoreDetail, type AbilityBreakdown, type StatSource } from './stats';
 
@@ -177,7 +177,7 @@ type AttackInput = Pick<
 export function attacks(c: AttackInput, breakdown: AbilityBreakdown = abilityBreakdown(c)): Attack[] {
 	const scores = breakdown.scores;
 	const prof = proficiencyBonus(c.level);
-	const profSources = weaponProficiencySources(c);
+	const profSources = [...weaponProficiencySources(c), ...itemWeaponSources(c)];
 	const profs = new Set(profSources.flatMap((s) => s.weapons));
 	const styles = new Set(c.fightingStyles ?? []);
 	const mod = (a: Ability) => abilityMod(scores[a]);
@@ -259,9 +259,15 @@ export function attacks(c: AttackInput, breakdown: AbilityBreakdown = abilityBre
 
 		const damageParts = [abilityPart];
 		if (magic?.damage) damageParts.push({ label: i.name, value: signedMod(magic.damage), from: magicFrom });
+		// Worn items that help with this weapon (Bracers of Archery).
+		const training = (c.items ?? []).filter((x) => x.effects?.weaponTraining?.damage && isActive(x) && x.effects.weaponTraining.weapons.includes(w.base));
+		for (const x of training) {
+			damageParts.push({ label: x.name, value: signedMod(x.effects!.weaponTraining!.damage), from: `Magic item: ${proficiencyLabel(w.base)} damage` });
+		}
+		const trained = training.reduce((n, x) => n + x.effects!.weaponTraining!.damage, 0);
 		const song = w.ranged ? 0 : songDamage;
 		if (song) damageParts.push({ label: 'Song of Victory', value: signedMod(song), from: 'Bladesong: INT modifier, melee weapons' });
-		const flat = mod(best.ability) + (magic?.damage ?? 0) + song;
+		const flat = mod(best.ability) + (magic?.damage ?? 0) + trained + song;
 		// Dueling needs no other weapon in hand, so it doesn't count while this is one of a two-weapon pair.
 		const paired = lightMelee.length > 1 && lightMelee.includes(i);
 		const duelingWeapon = styles.has('dueling') && !w.ranged && !has('two-handed');
