@@ -292,6 +292,8 @@
 			i.container?.weightless ? 'weightless inside' : ''
 		]
 			.filter(Boolean)
+			// Wraps between the parts, not inside one
+			.map((part) => part.replaceAll(' ', '\u00a0'))
 			.join(' · ');
 	}
 
@@ -1388,7 +1390,8 @@
 
 	.ghead {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		/* Capped, so a long amount wraps rather than squeezing the name */
+		grid-template-columns: minmax(0, 1fr) fit-content(65%);
 		align-items: center;
 		gap: 6px 10px;
 		width: 100%;
@@ -1425,6 +1428,7 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--color-effect-ink);
 		text-align: right;
+		text-wrap: balance;
 	}
 
 	.bar.mini {
