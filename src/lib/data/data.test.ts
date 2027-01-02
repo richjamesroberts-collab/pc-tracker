@@ -19,6 +19,7 @@ import {
 	fillItemDetails,
 	ITEM_DATA_VERSION,
 	needsItemData,
+	channelDivinityOptions,
 	resourceFeature,
 	gearInventoryItem,
 	inventoryItem,
@@ -146,6 +147,28 @@ describe('limited-use feature text', () => {
 		const harness = text('paladin-harness-divine-power')!.text;
 		expect(harness).toMatch(/^You can expend a use of your Channel Divinity/);
 		expect(harness).not.toMatch(/Breaking Your Oath/);
+	});
+});
+
+describe('Channel Divinity options', () => {
+	const options = (classKey: string, subclassKey: string | undefined, level: number) => channelDivinityOptions({ classes, races } as Content, { classKey, subclassKey, level });
+
+	it('gives the domain\'s by level', () => {
+		expect(options('cleric', 'peace', 2)).toEqual([{ name: 'Balm of Peace', text: expect.stringContaining('2d6 + your Wisdom modifier') }]);
+		expect(options('cleric', 'trickery', 2).map((o) => o.name)).toEqual(['Invoke Duplicity']);
+		expect(options('cleric', 'trickery', 6).map((o) => o.name)).toEqual(['Invoke Duplicity', 'Cloak of Shadows']);
+		expect(options('cleric', undefined, 2)).toEqual([]);
+	});
+
+	it('gives the oath\'s, without the rest of the oath', () => {
+		const [devotion] = options('paladin', 'devotion', 3);
+		expect(devotion.name).toBe('Oath of Devotion');
+		expect(devotion.text).toMatch(/^When you take this oath[^]*Sacred Weapon\.[^]*Turn the Unholy\./);
+	});
+
+	it('has some for every domain and oath', () => {
+		for (const key of ['cleric', 'paladin'])
+			for (const s of CLASSES.find((c) => c.key === key)!.subclasses) expect(options(key, s.key, 3).length, `${key}/${s.key}`).toBeGreaterThan(0);
 	});
 });
 

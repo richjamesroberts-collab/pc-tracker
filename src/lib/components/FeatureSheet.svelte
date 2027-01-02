@@ -4,7 +4,7 @@
 	import ItemText from './ItemText.svelte';
 	import Pips from './Pips.svelte';
 	import SpellDetails from './SpellDetails.svelte';
-	import { loadContent, loadOptions, resourceFeature, type ClassOptionData, type Content } from '$lib/data/content';
+	import { channelDivinityOptions, loadContent, loadOptions, resourceFeature, type ClassOptionData, type Content } from '$lib/data/content';
 	import { BUILTIN_SPELLS } from '$lib/library.svelte';
 	import { session } from '$lib/session.svelte';
 	import { healLabel } from '$lib/rules/features';
@@ -97,6 +97,8 @@
 	});
 
 	const feature = $derived(counter?.def && content && options ? resourceFeature(content, options, counter.def) : undefined);
+	/** What the domain or oath adds to Channel Divinity (Balm of Peace), above the class's own text. */
+	const channel = $derived(counter?.def?.name === 'Channel Divinity' && content ? channelDivinityOptions(content, c) : []);
 	/** A racial spell (Darkness, Misty Step) or Star Map's Guiding Bolt: its spell, below the trait. */
 	const spell = $derived.by(() => {
 		const name = counter?.def?.name.replace(/\s*\(.*\)$/, '').toLowerCase();
@@ -171,6 +173,12 @@
 
 		<div class="text">
 			{#if counter.def}
+				{#each channel as o (o.name)}
+					<section class="channel">
+						<h3>{o.name}</h3>
+						<ItemText item={o} />
+					</section>
+				{/each}
 				{#if feature}
 					{#if feature.name !== counter.name}<p class="from">{feature.name}</p>{/if}
 					<ItemText item={feature} />
@@ -277,6 +285,17 @@
 		font-size: 13px;
 		font-weight: 800;
 		color: var(--color-text-muted);
+	}
+
+	.channel {
+		margin-bottom: 14px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.channel h3 {
+		margin-bottom: 6px;
+		font-size: 17px;
 	}
 
 	.spell {
