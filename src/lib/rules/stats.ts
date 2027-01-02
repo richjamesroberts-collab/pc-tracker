@@ -216,7 +216,7 @@ type StatInput = Pick<
 	| 'spellModOverride'
 	| 'fightingStyles'
 > &
-	Partial<Pick<Character, 'bladesong' | 'defensiveFlourish'>>;
+	Partial<Pick<Character, 'bladesong' | 'defensiveFlourish' | 'concentration' | 'concentrationOnSelf'>>;
 
 export interface Breakdown {
 	total: number;
@@ -242,6 +242,20 @@ export const bladesongBonus = (scores: Pick<AbilityScores, 'int'>) => Math.max(1
 /** What Defensive Flourish is adding to AC, for a College of Swords bard who used it. */
 export const flourishAc = (c: Partial<Pick<Character, 'defensiveFlourish' | 'classKey' | 'subclassKey'>>) =>
 	c.classKey === 'bard' && c.subclassKey === 'swords' ? (c.defensiveFlourish ?? 0) : 0;
+
+/** Concentration spells that add to the target's AC, by lowercase name. `selfOnly` ones can't go on an ally. */
+const AC_SPELLS: Record<string, { ac: number; selfOnly?: true }> = {
+	haste: { ac: 2 },
+	'shield of faith': { ac: 2 },
+	"tasha's otherworldly guise": { ac: 2, selfOnly: true }
+};
+
+/** What a concentration spell adds to its target's AC, if it does. */
+export const acSpell = (name: string | undefined) => (name ? AC_SPELLS[name.toLowerCase()] : undefined);
+
+/** What the spell this character is concentrating on adds to their own AC; 0 when it's on someone else. */
+export const concentrationAc = (c: Partial<Pick<Character, 'concentration' | 'concentrationOnSelf'>>) =>
+	c.concentrationOnSelf ? (acSpell(c.concentration)?.ac ?? 0) : 0;
 
 /** AC worked out from armor, shield, DEX, features and items, or from the player's own AC. */
 export function armorClass(c: StatInput, scores = abilityScores(c)): Breakdown {
@@ -347,6 +361,12 @@ export function armorClass(c: StatInput, scores = abilityScores(c)): Breakdown {
 		parts.push({ label: 'Defensive Flourish', value: signedMod(flourish) });
 	}
 
+	const spellAc = concentrationAc(c);
+	if (spellAc) {
+		total += spellAc;
+		parts.push({ label: c.concentration!, value: signedMod(spellAc) });
+	}
+
 	if (c.acAdjust) {
 		total += c.acAdjust;
 		parts.push({ label: 'Temp AC', value: signedMod(c.acAdjust) });
@@ -433,6 +453,7 @@ export function maxHp(c: StatInput, breakdown = abilityBreakdown(c)): Breakdown 
 export function recompute<T extends Character>(c: T): T {
 	// Bladesong ends when armor or a shield goes on, or the singer drops.
 	if (c.bladesong && (bladesongBlocked(c) || c.hpCurrent <= 0)) c.bladesong = undefined;
+	if (!c.concentration) c.concentrationOnSelf = undefined;
 	const breakdown = abilityBreakdown(c);
 	c.ac = armorClass(c, breakdown.scores).total;
 	c.hpMax = maxHp(c, breakdown).total;

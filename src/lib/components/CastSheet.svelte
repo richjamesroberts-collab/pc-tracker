@@ -8,6 +8,7 @@
 	import { spellNotes } from '$lib/rules/spellnotes';
 	import { castSpent, type Spent } from '$lib/rules/castfx';
 	import { signedMod } from '$lib/rules/abilities';
+	import { acSpell } from '$lib/rules/stats';
 	import { arcanumLevels, ordinal, pactSlots, slotMax, slotsLeft } from '$lib/rules/spellcasting';
 	import type { Character, Spell } from '$lib/types';
 
@@ -42,6 +43,8 @@
 	const c = $derived(session.character as Character);
 	let choice = $state<string | null>(null);
 	let meta = $state<string[]>([]);
+	/** For a spell that adds to its target's AC (Haste): whether the caster is the target. */
+	let onSelf = $state(true);
 
 	const options = $derived.by((): Option[] => {
 		if (!spell || spell.level === 0) return [];
@@ -80,6 +83,7 @@
 		if (!spell) return;
 		untrack(() => {
 			meta = [];
+			onSelf = true;
 			const usable = options.filter((o) => o.left > 0);
 			choice = (usable.find((o) => o.kind !== 'ritual' && o.spend?.kind !== 'points') ?? usable.find((o) => o.kind !== 'ritual') ?? usable[0])?.key ?? null;
 		});
@@ -103,6 +107,7 @@
 	const knownMeta = $derived(METAMAGIC.filter((m) => c.metamagic.includes(m.key)));
 	const metaCost = $derived(spell ? meta.reduce((n, k) => n + metamagicCost(k, spell.level), 0) : 0);
 	const pointsLeft = $derived(sorceryPointsLeft(c));
+	const acBonus = $derived(spell?.concentration ? acSpell(spell.name) : undefined);
 	const breaksConcentration = $derived(!!spell?.concentration && !!c.concentration && c.concentration !== spell.name);
 	const canCast = $derived(!!spell && (spell.level === 0 || (!!selected && selected.left > 0)) && metaCost <= pointsLeft);
 
@@ -133,7 +138,10 @@
 				else if (opt.kind === 'grant' && opt.spend) spendCast(ch, opt.spend);
 			}
 			if (!free && metaCost) spendSorceryPoints(ch, metaCost);
-			if (s.concentration) ch.concentration = s.name;
+			if (s.concentration) {
+				ch.concentration = s.name;
+				ch.concentrationOnSelf = (acSpell(s.name) && onSelf) || undefined;
+			}
 		});
 		oncast?.({ spell: s, spent: castSpent(before, session.character as Character), how: atLevel });
 		onclose();
@@ -197,6 +205,20 @@
 						{m.name.replace(' Spell', '')} <span>{cost} SP</span>
 					</button>
 				{/each}
+			</div>
+		{/if}
+
+		{#if acBonus && !acBonus.selfOnly}
+			<p class="label section">Cast on</p>
+			<div class="options" role="radiogroup" aria-label="Who the spell is on">
+				<button type="button" role="radio" aria-checked={onSelf} onclick={() => (onSelf = true)}>
+					<b>Me</b>
+					<span class="detail">{signedMod(acBonus.ac)} AC while you concentrate</span>
+				</button>
+				<button type="button" role="radio" aria-checked={!onSelf} onclick={() => (onSelf = false)}>
+					<b>Someone else</b>
+					<span class="detail">Your AC stays the same</span>
+				</button>
 			</div>
 		{/if}
 

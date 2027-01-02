@@ -442,6 +442,8 @@ export interface Character {
 	 */
 	spellCache: Spell[];
 	concentration?: string;
+	/** The spell in `concentration` is on this character, not an ally: its AC bonus counts (see `concentrationAc` in rules/stats.ts). */
+	concentrationOnSelf?: boolean;
 
 	items: InventoryItem[];
 	/** Which `ITEM_DATA_VERSION` the bundled-item copies on `items` were last filled in from (see data/content.ts). */
