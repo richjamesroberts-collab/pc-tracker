@@ -659,3 +659,18 @@ export function resourceFeature(content: Content, options: ClassOptionData[], de
 	}
 	return undefined;
 }
+
+/**
+ * The Channel Divinity effects a character's domain or oath gives by their level. A domain has one feature each
+ * ("Channel Divinity: Balm of Peace"); an oath lists its own under a "Channel Divinity." heading, the last part of its text.
+ */
+export function channelDivinityOptions(content: Content, c: Pick<Character, 'classKey' | 'subclassKey' | 'level'>): { name: string; text: string }[] {
+	if (!c.subclassKey || (c.classKey !== 'cleric' && c.classKey !== 'paladin')) return [];
+	const features = (content.classes[c.classKey]?.subclasses[c.subclassKey] ?? []).filter((f) => f.level <= c.level);
+	if (c.classKey === 'cleric') {
+		const prefix = /^Channel Divinity:\s*/;
+		return features.filter((f) => prefix.test(f.name)).map((f) => ({ name: f.name.replace(prefix, ''), text: f.text }));
+	}
+	const heading = '\nChannel Divinity. ';
+	return features.filter((f) => f.text.includes(heading)).map((f) => ({ name: f.name, text: f.text.slice(f.text.indexOf(heading) + heading.length) }));
+}

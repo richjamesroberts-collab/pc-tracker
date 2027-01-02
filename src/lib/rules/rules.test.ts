@@ -1620,3 +1620,29 @@ describe('class and subclass counters', () => {
 		expect(max({ ...c, level: 15 }, 'fire-rune')).toBe(2);
 	});
 });
+
+describe('concentration spells that add to AC', () => {
+	const hasted = (over: Partial<Character> = {}) => pc({ concentration: 'Haste', concentrationOnSelf: true, ...over });
+
+	it('adds +2 for Haste on yourself, whether AC is worked out or entered', () => {
+		expect(armorClass(hasted()).total).toBe(armorClass(pc()).total + 2);
+		expect(armorClass(hasted()).parts.at(-1)).toEqual({ label: 'Haste', value: '+2' });
+		expect(armorClass(hasted({ acAuto: false, acBase: 15 })).total).toBe(17);
+		expect(armorClass(hasted({ concentration: 'Shield of Faith' })).total).toBe(armorClass(pc()).total + 2);
+	});
+
+	it('adds nothing on an ally, or for other spells', () => {
+		const plain = armorClass(pc()).total;
+		expect(armorClass(hasted({ concentrationOnSelf: undefined })).total).toBe(plain);
+		expect(armorClass(hasted({ concentration: 'Hex' })).total).toBe(plain);
+	});
+
+	it('ends with concentration', () => {
+		const c = recompute(hasted());
+		const ac = c.ac;
+		c.concentration = undefined;
+		recompute(c);
+		expect(c.ac).toBe(ac - 2);
+		expect(c.concentrationOnSelf).toBeUndefined();
+	});
+});

@@ -43,7 +43,7 @@
 	} from '$lib/rules/spellcasting';
 	import { backupReminder } from '$lib/backup/reminder.svelte';
 	import { signedMod } from '$lib/rules/abilities';
-	import { abilityBreakdown, bladesongActive, bladesongBonus, flourishAc, walkingSpeed } from '$lib/rules/stats';
+	import { abilityBreakdown, bladesongActive, bladesongBonus, concentrationAc, flourishAc, walkingSpeed } from '$lib/rules/stats';
 	import { attacks as attackList, attacksPerAction } from '$lib/rules/attacks';
 	import { senses } from '$lib/rules/senses';
 	import { passivePerception } from '$lib/rules/skills';
@@ -60,7 +60,9 @@
 	let tab = $state<'form' | 'self'>('form');
 	const beast = $derived(tab === 'form' ? c.wildShape?.beast : undefined);
 	const shaped = $derived(!!beast);
-	const ac = $derived(beast ? Math.max(0, beast.ac + c.acAdjust) : c.ac);
+	/** From a spell on the character they're concentrating on (Haste); it carries on in a beast's form. */
+	const spellAc = $derived(concentrationAc(c));
+	const ac = $derived(beast ? Math.max(0, beast.ac + spellAc + c.acAdjust) : c.ac);
 	const hp = $derived(beast && c.wildShape ? { current: c.wildShape.hp, max: beast.hp } : { current: c.hpCurrent, max: c.hpMax });
 	const down = $derived(!shaped && isDown(c));
 	const caster = $derived(isCaster(c));
@@ -106,7 +108,7 @@
 	let tempAcOpen = $state(false);
 	let formAcOpen = $state(false);
 	const formAc = $derived<Check | null>(
-		formAcOpen && beast ? { name: 'Armor class', sub: beast.name, total: ac, parts: [{ label: 'Stat block', value: `${beast.ac}`, from: beast.acFrom ?? beast.name }, ...(c.acAdjust ? [{ label: 'Temp AC', value: signedMod(c.acAdjust), from: 'Set on Vitals' }] : [])], notes: [], flat: true } : null
+		formAcOpen && beast ? { name: 'Armor class', sub: beast.name, total: ac, parts: [{ label: 'Stat block', value: `${beast.ac}`, from: beast.acFrom ?? beast.name }, ...(spellAc ? [{ label: c.concentration!, value: signedMod(spellAc), from: 'Concentration spell' }] : []), ...(c.acAdjust ? [{ label: 'Temp AC', value: signedMod(c.acAdjust), from: 'Set on Vitals' }] : [])], notes: [], flat: true } : null
 	);
 	/** Stat block's special rules, on the form's tab. */
 	const abilitiesText = $derived(beast ? [...beast.actions, ...beast.traits] : []);
@@ -373,7 +375,7 @@
 
 {#if c.concentration}
 	<div class="conc">
-		<span>Concentrating · {c.concentration}</span>
+		<span>Concentrating · {c.concentration}{spellAc ? ` · ${signedMod(spellAc)} AC` : ''}</span>
 		<button
 			type="button"
 			aria-label="End concentration on {c.concentration}"

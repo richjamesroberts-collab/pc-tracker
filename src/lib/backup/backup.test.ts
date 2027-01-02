@@ -337,6 +337,14 @@ describe('bladesong', () => {
 	});
 });
 
+describe('concentration on yourself', () => {
+	it('is kept, and left off otherwise', () => {
+		const read = (concentrationOnSelf: unknown) => readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'wizard', concentration: 'Haste', concentrationOnSelf } });
+		expect(read(true).concentrationOnSelf).toBe(true);
+		expect(read(undefined)).not.toHaveProperty('concentrationOnSelf');
+	});
+});
+
 describe('defensive flourish', () => {
 	it('keeps the roll on AC, and leaves it off otherwise', () => {
 		const read = (defensiveFlourish: unknown) => readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'bard', defensiveFlourish } });
