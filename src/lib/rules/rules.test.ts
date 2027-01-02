@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { startBladesong } from './features';
+import { startBladesong, useFlourish } from './features';
 import { newCharacter } from '$lib/character';
 import { CLASS_MAP } from '$lib/data/classes';
 import type { Character, InventoryItem } from '$lib/types';
@@ -21,6 +21,9 @@ import {
 	longRest,
 	metamagicCost,
 	pointsToSlot,
+	recoverableSlots,
+	recoverSlots,
+	recoveryBudget,
 	shortRest,
 	slotToPoints,
 	sorceryPointsLeft,
@@ -704,7 +707,7 @@ describe('armor class', () => {
 		const ring = item({ name: 'Ring of Protection', attuned: true, effects: { ac: 1 } });
 		const armored = armorClass(pc({ acAuto: true, acAdjust: -2, items: [mail, shield, ring] }));
 		expect(armored.total).toBe(17 + 3 + 1 - 2);
-		expect(formula(armored.parts)).toBe('17 (+1 Chain Mail) +3 (+1 Shield) +1 (Ring of Protection) -2 (Adjustment)');
+		expect(formula(armored.parts)).toBe('17 (+1 Chain Mail) +3 (+1 Shield) +1 (Ring of Protection) -2 (Temp AC)');
 	});
 
 	it('loses monk Unarmored Defense with a shield, but barbarians keep theirs', () => {
@@ -1234,6 +1237,97 @@ describe('Bladesong', () => {
 		expect(hit(13, true, 'Longsword').damageBonus).toBe(hit(13, false, 'Longsword').damageBonus);
 		expect(hit(14, true, 'Longbow').damageBonus).toBe(hit(14, false, 'Longbow').damageBonus);
 		expect(hit(2, true, 'Longsword').notes).toContain('Attacking with two hands ends Bladesong');
+	});
+});
+
+describe('Blade Flourish', () => {
+	const bard = (over: Partial<Character> = {}) => pc({ classKey: 'bard', subclassKey: 'swords', level: 5, spellMod: 3, ...over });
+	const left = (c: Character, key: string) => resourceLeft(c, resourcesFor(c).find((r) => r.key === key)!);
+
+	it('is for College of Swords from 3rd level, and shares Bardic Inspiration both ways', () => {
+		const has = (c: Character) => resourcesFor(c).some((r) => r.key === 'blade-flourish');
+		expect([has(bard()), has(bard({ level: 2 })), has(bard({ subclassKey: 'valor' }))]).toEqual([true, false, false]);
+		const c = bard();
+		expect(useFlourish(c, 'slashing')).toBe(true);
+		spendResource(c, 'bardic-inspiration');
+		expect([left(c, 'bardic-inspiration'), left(c, 'blade-flourish')]).toEqual([1, 1]);
+		restoreResource(c, 'blade-flourish');
+		expect([left(c, 'bardic-inspiration'), left(c, 'blade-flourish')]).toEqual([2, 2]);
+		shortRest(c);
+		expect(left(c, 'blade-flourish')).toBe(3);
+	});
+
+	it('puts a Defensive Flourish roll on AC, replacing the last one, until a rest', () => {
+		const c = bard();
+		const ac = armorClass(c).total;
+		expect(useFlourish(c, 'defensive', { rolled: 6 })).toBe(true);
+		expect(armorClass(c).total).toBe(ac + 6);
+		expect(armorClass(c).parts.at(-1)).toEqual({ label: 'Defensive Flourish', value: '+6' });
+		useFlourish(c, 'defensive', { rolled: 2 });
+		expect(armorClass(c).total).toBe(ac + 2);
+		shortRest(c);
+		expect(armorClass(c).total).toBe(ac);
+	});
+
+	it('spends nothing on a roll the die can\'t give, or with none left', () => {
+		const c = bard();
+		for (const rolled of [0, 9, 1.5]) expect(useFlourish(c, 'defensive', { rolled })).toBe(false);
+		expect(left(c, 'bardic-inspiration')).toBe(3);
+		spendResource(c, 'bardic-inspiration', 3);
+		expect(useFlourish(c, 'mobile')).toBe(false);
+	});
+
+	it('is free with a d6 from 14th level', () => {
+		expect(useFlourish(bard({ level: 13 }), 'mobile', { free: true })).toBe(false);
+		const c = bard({ level: 14 });
+		expect(useFlourish(c, 'defensive', { rolled: 7, free: true })).toBe(false);
+		spendResource(c, 'bardic-inspiration', 3);
+		expect(useFlourish(c, 'defensive', { rolled: 6, free: true })).toBe(true);
+		expect([c.defensiveFlourish, left(c, 'bardic-inspiration')]).toEqual([6, 0]);
+	});
+});
+
+describe('Arcane and Natural Recovery', () => {
+	const wizard = (over: Partial<Character> = {}) => pc({ classKey: 'wizard', level: 5, slotsUsed: { 1: 3, 2: 1, 3: 2 }, ...over });
+
+	it('shares half the level, rounded up, among spent slots', () => {
+		expect([1, 4, 5, 20].map((level) => recoveryBudget({ level }))).toEqual([1, 2, 3, 10]);
+		const c = wizard();
+		expect(recoverSlots(c, 'arcane-recovery', { 1: 1, 2: 1 })).toBe(true);
+		expect(c.slotsUsed).toEqual({ 1: 2, 2: 0, 3: 2 });
+		expect(c.resourcesUsed['arcane-recovery']).toBe(1);
+		expect(recoverSlots(c, 'arcane-recovery', { 1: 1 })).toBe(false);
+	});
+
+	it('changes nothing for too many levels, slots not spent, or no pick', () => {
+		for (const picks of [{ 1: 2, 2: 1 }, { 2: 2 }, {}, { 1: -1, 3: 1 }] as Record<number, number>[]) {
+			const c = wizard({ level: 5 });
+			expect(recoverSlots(c, 'arcane-recovery', picks)).toBe(false);
+			expect([c.slotsUsed, c.resourcesUsed]).toEqual([{ 1: 3, 2: 1, 3: 2 }, {}]);
+		}
+	});
+
+	it('never gives back 6th-level slots or higher', () => {
+		const c = wizard({ level: 20, slotsUsed: { 5: 1, 6: 1 } });
+		expect(recoverableSlots(c).map((s) => s.level)).toEqual([5]);
+		expect(recoverSlots(c, 'arcane-recovery', { 6: 1 })).toBe(false);
+	});
+
+	it('works for a Circle of the Land druid', () => {
+		const c = pc({ classKey: 'druid', subclassKey: 'land', level: 4, slotsUsed: { 2: 1 } });
+		expect(recoverSlots(c, 'natural-recovery', { 2: 1 })).toBe(true);
+		expect(c.slotsUsed[2]).toBe(0);
+	});
+});
+
+describe('temp AC', () => {
+	it('adds to either kind of AC, lasts through a short rest and ends on a long one', () => {
+		expect(armorClass(pc({ acAuto: false, acBase: 15, acAdjust: 2 })).total).toBe(17);
+		const c = pc({ acAdjust: 2 });
+		shortRest(c);
+		expect(c.acAdjust).toBe(2);
+		longRest(c);
+		expect(c.acAdjust).toBe(0);
 	});
 });
 

@@ -216,7 +216,7 @@ type StatInput = Pick<
 	| 'spellModOverride'
 	| 'fightingStyles'
 > &
-	Partial<Pick<Character, 'bladesong'>>;
+	Partial<Pick<Character, 'bladesong' | 'defensiveFlourish'>>;
 
 export interface Breakdown {
 	total: number;
@@ -238,6 +238,10 @@ export const bladesongActive = (c: Partial<Pick<Character, 'bladesong' | 'classK
 
 /** Bladesong's bonus to AC, concentration saves and (Song of Victory) melee damage: the INT modifier, at least 1. */
 export const bladesongBonus = (scores: Pick<AbilityScores, 'int'>) => Math.max(1, abilityMod(scores.int));
+
+/** What Defensive Flourish is adding to AC, for a College of Swords bard who used it. */
+export const flourishAc = (c: Partial<Pick<Character, 'defensiveFlourish' | 'classKey' | 'subclassKey'>>) =>
+	c.classKey === 'bard' && c.subclassKey === 'swords' ? (c.defensiveFlourish ?? 0) : 0;
 
 /** AC worked out from armor, shield, DEX, features and items, or from the player's own AC. */
 export function armorClass(c: StatInput, scores = abilityScores(c)): Breakdown {
@@ -337,9 +341,15 @@ export function armorClass(c: StatInput, scores = abilityScores(c)): Breakdown {
 		parts.push({ label: 'Bladesong', value: signedMod(n) });
 	}
 
+	const flourish = flourishAc(c);
+	if (flourish) {
+		total += flourish;
+		parts.push({ label: 'Defensive Flourish', value: signedMod(flourish) });
+	}
+
 	if (c.acAdjust) {
 		total += c.acAdjust;
-		parts.push({ label: 'Adjustment', value: signedMod(c.acAdjust) });
+		parts.push({ label: 'Temp AC', value: signedMod(c.acAdjust) });
 	}
 	return { total: Math.max(0, total), parts };
 }
@@ -451,7 +461,7 @@ export function describeEffects(i: InventoryItem): string {
 }
 
 /**
- * Set the AC shown to `total`: in auto mode by changing the temporary adjustment, otherwise by changing
+ * Set the AC shown to `total`: in auto mode by changing the temp AC, otherwise by changing
  * the player's own AC. Run `recompute` afterwards (session.mutate does).
  */
 export function setAcTotal(c: Character, total: number): void {

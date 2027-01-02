@@ -337,6 +337,14 @@ describe('bladesong', () => {
 	});
 });
 
+describe('defensive flourish', () => {
+	it('keeps the roll on AC, and leaves it off otherwise', () => {
+		const read = (defensiveFlourish: unknown) => readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'bard', defensiveFlourish } });
+		expect(read(5).defensiveFlourish).toBe(5);
+		expect(read('5')).not.toHaveProperty('defensiveFlourish');
+	});
+});
+
 describe('wild shape', () => {
 	const read = (wildShape: unknown) => readBackup({ app: APP_ID, schemaVersion: 1, character: { id: 'a', name: 'X', classKey: 'druid', wildShape } });
 

@@ -41,8 +41,8 @@
 		onclose();
 	}
 
-	function clearAdjustment() {
-		session.mutate(`AC adjustment cleared`, (d) => (d.acAdjust = 0));
+	function clearTemp() {
+		session.mutate('Temp AC cleared', (d) => (d.acAdjust = 0));
 		onclose();
 	}
 </script>
@@ -52,7 +52,7 @@
 	<p class="muted">{formula(breakdown.parts)}</p>
 	<p class="muted small">
 		{c.acAuto
-			? 'Changes here are a temporary adjustment on top of your armor, for things like the Shield spell or cover.'
+			? 'Changes here are temp AC on top of your armor, for things like the Shield spell or cover. It ends when you clear it or take a long rest.'
 			: 'You entered this AC yourself, so armor and shields you put on don’t change it. Other magic item bonuses are added on top.'}
 	</p>
 	{#if workedOut}
@@ -68,8 +68,8 @@
 			<input type="number" inputmode="numeric" min="0" max="40" step="1" aria-label="Armor class" bind:value={ac} />
 			<button type="button" aria-label="Raise AC by 1" onclick={() => step(1)}>+</button>
 		</div>
-		{#if c.acAuto && c.acAdjust}
-			<button type="button" class="clear" onclick={clearAdjustment}>Clear the {c.acAdjust > 0 ? '+' : ''}{c.acAdjust} adjustment</button>
+		{#if c.acAdjust}
+			<button type="button" class="clear" onclick={clearTemp}>Clear the {c.acAdjust > 0 ? '+' : ''}{c.acAdjust} temp AC</button>
 		{/if}
 		<button type="submit" class="save" disabled={!valid || ac === c.ac}>Set AC{valid && ac !== c.ac ? ` ${c.ac} → ${ac}` : ''}</button>
 	</form>

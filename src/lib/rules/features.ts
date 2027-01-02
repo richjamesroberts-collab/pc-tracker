@@ -22,6 +22,8 @@ export interface ResourceDef {
 	die?(c: Character): string;
 	/** Spent in amounts and shown as a number (Lay on Hands). */
 	pool?: true;
+	/** It has no uses of its own: it spends this counter's (Blade Flourish: Bardic Inspiration), and shares its max, reset and die. */
+	shares?: string;
 	/** The feature, trait or class option its rules are under, when not its own name (Psionic Energy: Psionic Power). */
 	feature?: string;
 	/** It restores hit points: used on the character, Vitals heals them. */
@@ -93,14 +95,25 @@ const rune = (name: string) =>
 		reset: short
 	});
 
+const inspirationDie = (c: Character) => dieByLevel(c.level, [[1, 'd6'], [5, 'd8'], [10, 'd10'], [15, 'd12']]);
+const inspirationReset = (c: Character) => (c.level >= 5 ? 'short' : 'long');
+
 export const RESOURCES: ResourceDef[] = [
 	cls('barbarian', { key: 'rage', name: 'Rage', max: (c) => byLevel(c.level, [[1, 2], [3, 3], [6, 4], [12, 5], [17, 6], [20, 0]]), reset: long }),
 	cls('bard', {
 		key: 'bardic-inspiration',
 		name: 'Bardic Inspiration',
 		max: mod1,
-		reset: (c) => (c.level >= 5 ? 'short' : 'long'),
-		die: (c) => dieByLevel(c.level, [[1, 'd6'], [5, 'd8'], [10, 'd10'], [15, 'd12']])
+		reset: inspirationReset,
+		die: inspirationDie
+	}),
+	sub('bard/swords', {
+		key: 'blade-flourish',
+		name: 'Blade Flourish',
+		shares: 'bardic-inspiration',
+		max: (c) => (c.level >= 3 ? mod1(c) : 0),
+		reset: inspirationReset,
+		die: inspirationDie
 	}),
 	cls('cleric', { key: 'channel-divinity', name: 'Channel Divinity', max: (c) => byLevel(c.level, [[2, 1], [6, 2], [18, 3]]), reset: short }),
 	// Archdruid's unlimited uses are in `shapeCost`: the counter stays, to pick a form from.
@@ -359,15 +372,19 @@ export function resourcesFor(c: Character): ResourceDef[] {
 	return RESOURCES.filter((r) => owns(c, r) && r.max(c) > 0);
 }
 
+/** The `resourcesUsed` key a counter's uses are under: its own, or the one it shares. */
+const usedKey = (def: ResourceDef) => def.shares ?? def.key;
+
 export function resourceLeft(c: Character, def: ResourceDef): number {
 	const max = def.max(c);
-	return Math.min(max, Math.max(0, max - (c.resourcesUsed[def.key] ?? 0)));
+	return Math.min(max, Math.max(0, max - (c.resourcesUsed[usedKey(def)] ?? 0)));
 }
 
 export function spendResource(c: Character, key: string, n = 1): boolean {
 	const def = resourcesFor(c).find((r) => r.key === key);
 	if (!def || !Number.isInteger(n) || n <= 0 || n > resourceLeft(c, def)) return false;
-	c.resourcesUsed[key] = (c.resourcesUsed[key] ?? 0) + n;
+	const used = usedKey(def);
+	c.resourcesUsed[used] = (c.resourcesUsed[used] ?? 0) + n;
 	return true;
 }
 
@@ -378,8 +395,39 @@ export function startBladesong(c: Character): boolean {
 	return true;
 }
 
-export function restoreResource(c: Character, key: string, n = 1): void {
-	const def = resourcesFor(c).find((r) => r.key === key);
+export type FlourishKey = 'defensive' | 'slashing' | 'mobile';
+
+/** The Blade Flourish options (XGE p.15). Each adds the die rolled to the weapon's damage. */
+export const FLOURISHES: { key: FlourishKey; name: string; text: string }[] = [
+	{ key: 'defensive', name: 'Defensive Flourish', text: 'Add the roll to the damage, and to your AC until the start of your next turn.' },
+	{ key: 'slashing', name: 'Slashing Flourish', text: 'Add the roll to the damage, and deal it to another creature you can see within 5 ft of you.' },
+	{
+		key: 'mobile',
+		name: 'Mobile Flourish',
+		text: 'Add the roll to the damage, and push the target up to 5 ft plus the roll in feet. You can then use your reaction to move up to your speed to within 5 ft of it.'
+	}
+];
+
+/** Master's Flourish: from 14th level a flourish can use a d6 instead of a Bardic Inspiration die. */
+export const freeFlourish = (c: Pick<Character, 'classKey' | 'subclassKey' | 'level'>) => c.classKey === 'bard' && c.subclassKey === 'swords' && c.level >= 14;
+
+/**
+ * Use a Blade Flourish, spending a Bardic Inspiration die, or nothing with `free` (Master's Flourish's d6).
+ * Defensive needs the number `rolled`, which goes on AC in place of an earlier one's.
+ */
+export function useFlourish(c: Character, key: FlourishKey, { rolled = 0, free = false }: { rolled?: number; free?: boolean } = {}): boolean {
+	const def = resourcesFor(c).find((r) => r.key === 'blade-flourish');
+	if (!def || (free && !freeFlourish(c))) return false;
+	const sides = free ? 6 : Number(def.die!(c).slice(1));
+	if (key === 'defensive' && !(Number.isInteger(rolled) && rolled >= 1 && rolled <= sides)) return false;
+	if (!free && !spendResource(c, def.key)) return false;
+	if (key === 'defensive') c.defensiveFlourish = rolled;
+	return true;
+}
+
+export function restoreResource(c: Character, counter: string, n = 1): void {
+	const def = resourcesFor(c).find((r) => r.key === counter);
+	const key = def ? usedKey(def) : counter;
 	// Clamp first so a level drop (used above the new max) doesn't swallow restores.
 	const used = Math.min(c.resourcesUsed[key] ?? 0, def ? def.max(c) : Infinity);
 	if (used <= 0 || n <= 0) return;
@@ -485,7 +533,7 @@ export const FEATURE_FX: Partial<Record<UseFx, string[]>> = {
 		'draconic-cry', 'fey-presence', 'yuan-ti-suggestion', 'yuan-ti-pureblood-vgm-suggestion'
 	],
 	strike: [
-		'rage', 'action-surge', 'favored-foe', 'superiority-dice', 'arcane-shot', 'giants-might', 'unwavering-mark', 'fighting-spirit',
+		'rage', 'blade-flourish', 'action-surge', 'favored-foe', 'superiority-dice', 'arcane-shot', 'giants-might', 'unwavering-mark', 'fighting-spirit',
 		'strength-before-death', 'war-priest', 'infectious-fury', 'invincible-conqueror', 'stroke-of-luck', 'fury-of-the-small', 'fury-of-the-small-vgm',
 		'hungry-jaws', 'hungry-jaws-vgm', 'saving-face', 'fortune-from-the-many'
 	],

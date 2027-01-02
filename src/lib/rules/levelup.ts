@@ -220,6 +220,11 @@ export function levelUpChanges(prev: Character, next: Character): string[] {
 	const before = new Map(resourcesFor(prev).map((r) => [r.key, r]));
 	for (const r of resourcesFor(next)) {
 		const old = before.get(r.key);
+		// One that shares another counter's uses changes with it.
+		if (r.shares) {
+			if (!old) out.push(`New: ${r.name}`);
+			continue;
+		}
 		const [m0, m1] = [old ? old.max(prev) : 0, r.max(next)];
 		const [d0, d1] = [old?.die?.(prev), r.die?.(next)];
 		if (!old) out.push(`New: ${r.name} ${m1}${d1 ? ` (${d1})` : ''}`);
