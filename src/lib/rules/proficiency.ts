@@ -1,6 +1,7 @@
 import type { Character, ItemWeapon } from '$lib/types';
 import { CLASS_MAP } from '$lib/data/classes';
 import { RACE_MAP } from '$lib/data/races';
+import { isActive } from './items';
 
 /** PHB weapons by category, lowercase as in `ItemWeapon.base`. */
 export const WEAPONS: { category: 'simple' | 'martial'; names: string[] }[] = [
@@ -164,7 +165,14 @@ export function weaponProficiencySources(c: ProfInput): ProficiencySource[] {
 	return out.filter((s) => s.weapons.length);
 }
 
-/** Every weapon proficiency the character has: 'simple', 'martial' and weapon names. */
+/** Weapon proficiencies from items in use (Bracers of Archery). Apart from the rest, as they go when the item comes off. */
+export function itemWeaponSources(c: Pick<Character, 'items'>): ProficiencySource[] {
+	return (c.items ?? [])
+		.filter((i) => i.effects?.weaponTraining && isActive(i))
+		.map((i) => ({ source: i.name, weapons: i.effects!.weaponTraining!.weapons }));
+}
+
+/** Every weapon proficiency of the character's own, without items: 'simple', 'martial' and weapon names. */
 export function weaponProficiencies(c: ProfInput): Set<string> {
 	return new Set(weaponProficiencySources(c).flatMap((s) => s.weapons));
 }

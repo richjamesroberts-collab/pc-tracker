@@ -323,6 +323,11 @@ function scorePart(v: unknown): Partial<AbilityScores> | undefined {
 	return Object.keys(out).length ? out : undefined;
 }
 
+function weaponTraining(v: unknown): ItemEffects['weaponTraining'] {
+	if (!isObj(v) || !strings(v.weapons).length) return undefined;
+	return { weapons: strings(v.weapons), damage: typeof v.damage === 'number' && Number.isFinite(v.damage) ? v.damage : 0 };
+}
+
 function effects(v: unknown): ItemEffects | undefined {
 	if (!isObj(v)) return undefined;
 	const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x !== 0 ? x : undefined);
@@ -337,6 +342,7 @@ function effects(v: unknown): ItemEffects | undefined {
 		unarmoredOnly: v.unarmoredOnly === true || undefined,
 		attack: n(v.attack),
 		damage: n(v.damage),
+		weaponTraining: weaponTraining(v.weaponTraining),
 		resist: list(v.resist),
 		immune: list(v.immune),
 		conditionImmune: list(v.conditionImmune)

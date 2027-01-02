@@ -344,6 +344,15 @@ describe('item effects and armor', () => {
 		fillItemData(c, magicById, gearById);
 		expect(c.items[0].effects).toEqual({ resist: ['fire'] });
 	});
+	it('copies what Bracers of Archery do, and fills it in on older entries', () => {
+		const training = { weapons: ['longbow', 'shortbow'], damage: 2 };
+		const bracers = inventoryItem(magicById.get('bracers of archery|dmg')!);
+		expect(bracers).toMatchObject({ attunement: true, effects: { weaponTraining: training } });
+		const c = { ...newCharacter(), items: [{ ...bracers, effects: {} }], itemDataVersion: 8 };
+		expect(needsItemData(c)).toBe(true);
+		fillItemData(c, magicById, gearById);
+		expect(c.items[0].effects).toEqual({ weaponTraining: training });
+	});
 	it('copies how an item is used, and fills it in on older entries', () => {
 		expect(inventoryItem(magicById.get('wand of magic missiles|dmg')!).use).toEqual({ times: ['action'] });
 		expect(inventoryItem(magicById.get('spell scroll (1st level)|dmg')!).use).toMatchObject({ consumed: true });
