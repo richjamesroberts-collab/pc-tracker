@@ -44,6 +44,7 @@ export function castSpent(before: Character, after: Character): Spent[] {
 		out.push({ key: 'sorcery', label: 'Sorcery points', tag: `${sp} SP`, shape: 'diamond', max: sorceryPointsMax(after), before: sorceryPointsLeft(before), after: sorceryPointsLeft(after) });
 	}
 	for (const def of resourcesFor(after)) {
+		if (def.shares) continue;
 		const b = resourceLeft(before, def);
 		const a = resourceLeft(after, def);
 		if (a >= b) continue;

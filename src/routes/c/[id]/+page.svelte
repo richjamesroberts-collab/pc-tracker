@@ -4,6 +4,7 @@
 	import HeroStage from '$lib/components/HeroStage.svelte';
 	import AcShield from '$lib/components/AcShield.svelte';
 	import AcSheet from '$lib/components/AcSheet.svelte';
+	import TempAcSheet from '$lib/components/TempAcSheet.svelte';
 	import HpSheet, { type HpChange, type HpMode } from '$lib/components/HpSheet.svelte';
 	import DeathSaves from '$lib/components/DeathSaves.svelte';
 	import Pips from '$lib/components/Pips.svelte';
@@ -42,7 +43,7 @@
 	} from '$lib/rules/spellcasting';
 	import { backupReminder } from '$lib/backup/reminder.svelte';
 	import { signedMod } from '$lib/rules/abilities';
-	import { abilityBreakdown, bladesongActive, bladesongBonus, walkingSpeed } from '$lib/rules/stats';
+	import { abilityBreakdown, bladesongActive, bladesongBonus, flourishAc, walkingSpeed } from '$lib/rules/stats';
 	import { attacks as attackList, attacksPerAction } from '$lib/rules/attacks';
 	import { senses } from '$lib/rules/senses';
 	import { passivePerception } from '$lib/rules/skills';
@@ -59,7 +60,7 @@
 	let tab = $state<'form' | 'self'>('form');
 	const beast = $derived(tab === 'form' ? c.wildShape?.beast : undefined);
 	const shaped = $derived(!!beast);
-	const ac = $derived(beast?.ac ?? c.ac);
+	const ac = $derived(beast ? Math.max(0, beast.ac + c.acAdjust) : c.ac);
 	const hp = $derived(beast && c.wildShape ? { current: c.wildShape.hp, max: beast.hp } : { current: c.hpCurrent, max: c.hpMax });
 	const down = $derived(!shaped && isDown(c));
 	const caster = $derived(isCaster(c));
@@ -78,6 +79,7 @@
 	const singing = $derived(!shaped && bladesongActive(c));
 	/** What Bladesong adds to AC and concentration saves. */
 	const songBonus = $derived(signedMod(bladesongBonus(abilityBreakdown(c).scores)));
+	const flourish = $derived(shaped ? 0 : flourishAc(c));
 	const passive = $derived(beast ? shapePassive(c, beast) : passivePerception(c));
 	let passiveOpen = $state(false);
 	const passiveCheck = $derived<Check | null>(
@@ -101,9 +103,10 @@
 
 	let hpOpen = $state(false);
 	let acOpen = $state(false);
+	let tempAcOpen = $state(false);
 	let formAcOpen = $state(false);
 	const formAc = $derived<Check | null>(
-		formAcOpen && beast ? { name: 'Armor class', sub: beast.name, total: beast.ac, parts: [{ label: 'Stat block', value: `${beast.ac}`, from: beast.acFrom ?? beast.name }], notes: [], flat: true } : null
+		formAcOpen && beast ? { name: 'Armor class', sub: beast.name, total: ac, parts: [{ label: 'Stat block', value: `${beast.ac}`, from: beast.acFrom ?? beast.name }, ...(c.acAdjust ? [{ label: 'Temp AC', value: signedMod(c.acAdjust), from: 'Set on Vitals' }] : [])], notes: [], flat: true } : null
 	);
 	/** Stat block's special rules, on the form's tab. */
 	const abilitiesText = $derived(beast ? [...beast.actions, ...beast.traits] : []);
@@ -284,6 +287,13 @@
 	</div>
 {/if}
 
+{#if flourish}
+	<div class="card shape-bar song">
+		<p><b>Defensive Flourish</b> +{flourish} AC until the start of your next turn.</p>
+		<button type="button" onclick={() => session.mutate('Defensive Flourish ended', (d) => (d.defensiveFlourish = undefined))}>End</button>
+	</div>
+{/if}
+
 <!-- The hero on a stage with hit points and AC; at 0 HP it lies flat, and death saves take the place of hit points. -->
 <section class="card hp {hpFx ? `fx-${hpFx.kind}` : ''}" class:down aria-label="Hit points and armor class" bind:this={hpCard}>
 	<div class="stage">
@@ -308,14 +318,18 @@
 		<button
 			type="button"
 			class="panel ac"
-			aria-label="Armor class {ac}. Tap to {shaped ? 'see how' : 'change'}."
+			aria-label="Armor class {ac}{c.acAdjust ? `, ${signedMod(c.acAdjust)} temporary` : ''}. Tap to {shaped ? 'see how' : 'change'}."
 			onclick={() => (shaped ? (formAcOpen = true) : (acOpen = true))}
 		>
 			<AcShield {ac} size={down ? 54 : 46} />
 			{#if !down}
 				<span class="ac-words">
 					<span class="label">Armor class</span>
-					<span class="ac-hint">{shaped ? 'Tap for details' : 'Tap to change'}</span>
+					{#if c.acAdjust}
+						<span class="temp-chip">{signedMod(c.acAdjust)} temp</span>
+					{:else}
+						<span class="ac-hint">{shaped ? 'Tap for details' : 'Tap to change'}</span>
+					{/if}
 				</span>
 			{/if}
 		</button>
@@ -325,6 +339,7 @@
 			<button type="button" class="hit" onclick={() => openHp('damage')}>Damage</button>
 			<button type="button" class="heal" onclick={() => openHp('heal')}>Heal</button>
 			<button type="button" class="temp" onclick={() => openHp('temp')}>Temp HP</button>
+			<button type="button" class="temp-ac" onclick={() => (tempAcOpen = true)}>Temp AC</button>
 		</div>
 		{#if hpFx?.kind === 'damage'}
 			{#key hpFx.n}
@@ -541,6 +556,7 @@
 <CheckSheet check={passiveCheck} edit="Change passive Perception in Edit" onclose={() => (passiveOpen = false)} />
 <FontOfMagicSheet open={fontOpen} onclose={() => (fontOpen = false)} />
 <AcSheet open={acOpen} onclose={() => (acOpen = false)} />
+<TempAcSheet open={tempAcOpen} {ac} onclose={() => (tempAcOpen = false)} onset={() => session.act('temp')} />
 <BackupSheet open={backupOpen} onclose={() => (backupOpen = false)} />
 <PotionSheet group={potionGroup} onclose={() => (potionGroup = null)} ondrank={drank} />
 <UsableSheet open={usableOpen} onclose={() => (usableOpen = false)} onused={used} />
@@ -716,6 +732,10 @@
 
 	.saves {
 		margin-top: 10px;
+	}
+
+	.ac .temp-chip {
+		align-self: flex-start;
 	}
 
 	.ac:active :global(.shield) {
@@ -1183,19 +1203,32 @@
 
 	.hp-buttons {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 8px;
 		padding: 12px;
 	}
 
 	.hp-buttons button {
 		height: 52px;
-		padding: 0 6px;
+		padding: 0 2px;
 		border: 0;
 		border-radius: 14px;
-		font-size: 16px;
+		font-size: 14px;
+		white-space: nowrap;
 		font-weight: 800;
 		color: var(--color-on-solid);
+	}
+
+	@media (max-width: 370px) {
+		.hp-buttons {
+			gap: 6px;
+			padding: 12px 10px;
+		}
+
+		.hp-buttons button {
+			padding: 0;
+			font-size: 12.5px;
+		}
 	}
 
 	.hp-buttons .hit {
@@ -1210,6 +1243,12 @@
 		background: var(--color-accent);
 		color: var(--color-on-accent);
 		box-shadow: var(--shadow-btn);
+	}
+
+	.hp-buttons .temp-ac {
+		background: var(--color-surface);
+		border: 1.5px solid var(--color-accent);
+		color: var(--color-accent);
 	}
 
 	.hp-buttons button:active {

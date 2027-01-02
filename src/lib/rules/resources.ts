@@ -1,6 +1,6 @@
 import type { Character } from '$lib/types';
 import { abilityMod } from './abilities';
-import { resetResources } from './features';
+import { resetResources, spendResource } from './features';
 import { shortRestCasts } from './grants';
 import { applyHealing } from './hp';
 import { pactSlots, slotMax, slotsLeft } from './spellcasting';
@@ -48,6 +48,36 @@ export function spendSlot(c: Character, level: number): boolean {
 
 export function restoreSlot(c: Character, level: number): void {
 	if ((c.slotsUsed[level] ?? 0) > 0) c.slotsUsed[level] -= 1;
+}
+
+/** Features that give spent slots back after a short rest, by the same rule (PHB p.115, p.68). */
+export const SLOT_RECOVERY = ['arcane-recovery', 'natural-recovery'];
+
+/** Slots to get back, by level: { 1: 2 } = two 1st-level slots. */
+export type SlotPicks = Record<number, number>;
+
+/** Slot levels Arcane Recovery or Natural Recovery gives back: half the character's level, rounded up. */
+export const recoveryBudget = (c: Pick<Character, 'level'>) => Math.ceil(c.level / 2);
+
+export const recoveryCost = (picks: SlotPicks) => Object.entries(picks).reduce((sum, [level, n]) => sum + Number(level) * n, 0);
+
+/** Levels with spent slots a recovery feature could give back: 1st to 5th. */
+export function recoverableSlots(c: Character): { level: number; max: number; left: number; spent: number }[] {
+	return slotMax(c)
+		.slice(0, 5)
+		.map((max, i) => ({ level: i + 1, max, left: slotsLeft(c, i + 1), spent: Math.min(max, c.slotsUsed[i + 1] ?? 0) }))
+		.filter((s) => s.spent > 0);
+}
+
+/** Use Arcane Recovery or Natural Recovery on the slots picked. Changes nothing if they aren't allowed. */
+export function recoverSlots(c: Character, key: string, picks: SlotPicks): boolean {
+	const chosen = Object.entries(picks).filter(([, n]) => n !== 0).map(([level, n]) => ({ level: Number(level), n }));
+	const slots = recoverableSlots(c);
+	const ok = chosen.every(({ level, n }) => Number.isInteger(n) && n > 0 && n <= (slots.find((s) => s.level === level)?.spent ?? 0));
+	if (!SLOT_RECOVERY.includes(key) || !chosen.length || !ok || recoveryCost(picks) > recoveryBudget(c)) return false;
+	if (!spendResource(c, key)) return false;
+	for (const { level, n } of chosen) c.slotsUsed[level] = slots.find((s) => s.level === level)!.spent - n;
+	return true;
 }
 
 export function spendPactSlot(c: Character): boolean {
@@ -106,6 +136,7 @@ export const hitDiceRegained = (c: Pick<Character, 'level' | 'hitDiceUsed'>) =>
 
 export function shortRest(c: Character): void {
 	c.bladesong = undefined;
+	c.defensiveFlourish = undefined;
 	c.pactSlotsUsed = 0;
 	resetResources(c, 'short');
 	shortRestCasts(c);
@@ -114,6 +145,8 @@ export function shortRest(c: Character): void {
 export function longRest(c: Character): void {
 	c.wildShape = undefined;
 	c.bladesong = undefined;
+	c.defensiveFlourish = undefined;
+	c.acAdjust = 0;
 	c.hpCurrent = c.hpMax;
 	c.tempHp = 0;
 	c.deathSaves = { successes: 0, failures: 0 };

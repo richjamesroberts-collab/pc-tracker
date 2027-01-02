@@ -19,6 +19,8 @@
 		/** Spent in amounts (Lay on Hands): Use on the card opens the sheet to pick how many. */
 		pool: boolean;
 		fx: UseFxKind;
+		/** Can be used with none left (Master's Flourish). */
+		free?: boolean;
 		def?: ResourceDef;
 		custom?: CustomResource;
 	}
@@ -29,6 +31,8 @@
 	import CounterSheet from './CounterSheet.svelte';
 	import FeatureSheet from './FeatureSheet.svelte';
 	import UseFx from './UseFx.svelte';
+	import FlourishSheet from './FlourishSheet.svelte';
+	import SlotRecoverySheet from './SlotRecoverySheet.svelte';
 	import WildShapeSheet from './WildShapeSheet.svelte';
 	import type { HpChange } from './HpSheet.svelte';
 	import { session } from '$lib/session.svelte';
@@ -36,6 +40,8 @@
 	import { RACE_MAP, raceLabel } from '$lib/data/races';
 	import {
 		featureFx,
+		FLOURISHES,
+		freeFlourish,
 		healWithFeature,
 		resourceLeft,
 		resourcesFor,
@@ -44,10 +50,14 @@
 		restoreResource,
 		spendCustom,
 		spendResource,
-		startBladesong
+		startBladesong,
+		useFlourish,
+		type FlourishKey
 	} from '$lib/rules/features';
 	import { abilityScores, bladesongBlocked, bladesongBonus } from '$lib/rules/stats';
 	import { signedMod } from '$lib/rules/abilities';
+	import { recoverSlots, SLOT_RECOVERY, type SlotPicks } from '$lib/rules/resources';
+	import { ordinal } from '$lib/rules/spellcasting';
 	import { asShape, transform } from '$lib/rules/wildshape';
 	import type { Beast, Character } from '$lib/types';
 
@@ -94,6 +104,7 @@
 			unit: resourceUnit(def),
 			pool: !!def.pool,
 			fx: featureFx(c, def),
+			free: def.key === 'blade-flourish' && freeFlourish(c),
 			def
 		})),
 		...c.customResources.map((r) => {
@@ -167,6 +178,37 @@
 		fxTimer = setTimeout(() => (fx = null), 1900);
 	}
 
+	let flourishing = $state(false);
+	const flourish = $derived(rows.find((r) => r.id === 'blade-flourish'));
+
+	function doFlourish(key: FlourishKey, how: { rolled?: number; free: boolean }) {
+		const row = flourish;
+		flourishing = false;
+		if (!row) return;
+		const { name } = FLOURISHES.find((f) => f.key === key)!;
+		const gain = key === 'defensive' ? `: +${how.rolled} damage and AC` : '';
+		const cost = how.free ? '' : `, ${row.left - 1} Bardic Inspiration left`;
+		if (!session.mutate(`${name}${gain}${cost}`, (d) => useFlourish(d, key, how))) return;
+		session.act('swing');
+		play(row, how.free ? 'd6' : '−1');
+	}
+
+	let recovering = $state(false);
+	const recovery = $derived(rows.find((r) => SLOT_RECOVERY.includes(r.id)));
+
+	function recover(picks: SlotPicks) {
+		const row = recovery;
+		recovering = false;
+		if (!row) return;
+		const got = Object.entries(picks)
+			.filter(([, n]) => n)
+			.map(([level, n]) => `${n} × ${ordinal(Number(level))}`)
+			.join(', ');
+		if (!session.mutate(`${row.name}: got back ${got}-level slots`, (d) => recoverSlots(d, row.id, picks))) return;
+		session.act('use', row.fx);
+		play(row, '−1');
+	}
+
 	/** Heal as the form, when that's who the player is healing. */
 	const healing = (d: Character, key: string, n: number, roll?: number) =>
 		form ? asShape(d, () => healWithFeature(d, key, n, roll)) : healWithFeature(d, key, n, roll);
@@ -177,7 +219,17 @@
 			shaping = true;
 			return;
 		}
+		if (row.id === 'blade-flourish') {
+			viewing = null;
+			flourishing = true;
+			return;
+		}
 		if (row.left < n || n < 1) return;
+		if (SLOT_RECOVERY.includes(row.id)) {
+			viewing = null;
+			recovering = true;
+			return;
+		}
 		const song = row.id === 'bladesong';
 		if (song && (c.bladesong || bladesongBlocked(c))) {
 			viewing = null;
@@ -202,12 +254,17 @@
 		viewing = null;
 		// A healing feature used on the character shows as healing, from `onhealed`.
 		if (!key) session.act(song ? 'cast' : 'use', row.fx);
+		// Healing the character shows on the hit points instead, which come into view themselves.
+		play(row, row.unit[0] === 'use' ? `−${n}` : `−${count(n, row.unit)}`, !key);
+	}
+
+	/** Play a feature's animation over its row. */
+	function play(row: CounterRow, label: string, show = true) {
 		clearTimeout(fxTimer);
-		fx = { id: row.id, kind: row.fx, label: row.unit[0] === 'use' ? `−${n}` : `−${count(n, row.unit)}`, n: (fx?.n ?? 0) + 1 };
+		fx = { id: row.id, kind: row.fx, label, n: (fx?.n ?? 0) + 1 };
 		fxTimer = setTimeout(() => (fx = null), 1900);
 		// The sheet covered the bottom of the screen; bring the row into view if it was under it or scrolled off.
-		// Healing the character shows on the hit points instead, which come into view themselves.
-		if (key) return;
+		if (!show) return;
 		requestAnimationFrame(() => {
 			const el = rowEls[row.id];
 			const r = el?.getBoundingClientRect();
@@ -271,7 +328,7 @@
 							{:else}
 								<Pips label={row.name} max={row.max} left={row.left} size={14} />
 							{/if}
-							<span class="meta">{row.die ? `${row.die} · ` : ''}{RESET_LABEL[row.reset]}</span>
+							<span class="meta">{row.die ? `${row.die} · ` : ''}{row.def?.shares ? 'Uses Bardic Inspiration' : RESET_LABEL[row.reset]}</span>
 						</span>
 					</button>
 					<button
@@ -279,7 +336,7 @@
 						class="use"
 						class:pop={!!playing}
 						aria-label="Use {row.name}"
-						disabled={row.left < 1}
+						disabled={row.left < 1 && !row.free}
 						onclick={() => useFromCard(row)}>Use</button
 					>
 				</div>
@@ -300,6 +357,8 @@
 </section>
 
 <WildShapeSheet open={shaping} left={wildShape?.left ?? 0} onclose={() => (shaping = false)} onpick={become} />
+<SlotRecoverySheet open={recovering} name={recovery?.name ?? 'Arcane Recovery'} onclose={() => (recovering = false)} onrecover={recover} />
+<FlourishSheet open={flourishing} left={flourish?.left ?? 0} die={flourish?.die ?? 'd6'} onclose={() => (flourishing = false)} onpick={doFlourish} />
 <FeatureSheet
 	hp={form && c.wildShape ? { current: c.wildShape.hp, max: c.wildShape.beast.hp } : undefined}
 	counter={viewRow}

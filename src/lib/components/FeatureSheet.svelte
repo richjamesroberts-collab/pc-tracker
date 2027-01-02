@@ -55,7 +55,7 @@
 
 	const heal = $derived(counter?.def?.heal);
 	/** Most that can be spent at once: what's left, and a feature's own limit (Healing Light: CHA modifier dice). */
-	const most = $derived(counter ? Math.min(counter.left, heal?.most?.(c) ?? Infinity) : 1);
+	const most = $derived(counter && !counter.def?.shares ? Math.min(counter.left, heal?.most?.(c) ?? Infinity) : 1);
 
 	$effect(() => {
 		if (!open) return;
@@ -198,8 +198,8 @@
 			</div>
 		{/if}
 		{#if heal?.most && most < counter.left}<p class="most">Up to {count(most, counter.unit)} at once</p>{/if}
-		<button type="button" class="apply" class:heal={!!heal} disabled={counter.left < spend} onclick={() => use(spend)}>
-			{#if counter.left < 1}
+		<button type="button" class="apply" class:heal={!!heal} disabled={!counter.free && counter.left < spend} onclick={() => use(spend)}>
+			{#if counter.left < 1 && !counter.free}
 				None left
 			{:else if counter.unit[0] === 'use' && spend === 1}
 				Use {counter.name}

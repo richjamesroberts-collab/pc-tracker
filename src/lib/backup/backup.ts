@@ -473,6 +473,7 @@ export function readBackup(data: unknown): Character {
 		...background(raw.background),
 		...wildShape(raw.wildShape),
 		...(raw.bladesong === true ? { bladesong: true } : {}),
+		...(num(raw.defensiveFlourish, 0) > 0 ? { defensiveFlourish: num(raw.defensiveFlourish, 0) } : {}),
 		notes: str(raw.notes),
 		createdAt: str(raw.createdAt, base.createdAt),
 		updatedAt: str(raw.updatedAt, base.updatedAt),

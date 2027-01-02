@@ -361,7 +361,7 @@ export interface Character {
 	acAuto: boolean;
 	/** AC the player entered, used when `acAuto` is off (magic item bonuses go on top). */
 	acBase: number;
-	/** Temporary change from the AC sheet (Shield spell, cover); added in either mode. */
+	/** Temp AC (Shield spell, cover), shown on Vitals; added in either mode until cleared or a long rest. */
 	acAdjust: number;
 	/** Max HP as worked out (`hpBase` plus Constitution changes from magic items); don't set directly. */
 	hpMax: number;
@@ -377,6 +377,8 @@ export interface Character {
 	wildShape?: { hp: number; beast: Beast };
 	/** A Bladesinger's Bladesong is going: see `bladesongActive` in rules/stats.ts. */
 	bladesong?: boolean;
+	/** What a College of Swords bard rolled for Defensive Flourish, on AC until their next turn: see `flourishAc` in rules/stats.ts. */
+	defensiveFlourish?: number;
 
 	/**
 	 * Weapon proficiencies beyond class, subclass and race (feats, multiclassing, a Kensei's or Bladesinger's pick):
