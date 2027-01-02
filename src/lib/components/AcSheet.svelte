@@ -32,6 +32,14 @@
 	}
 
 	const breakdown = $derived(armorClass(c));
+	/** What AC would be from armor, DEX and items, offered when the player typed their own. */
+	const workedOut = $derived(c.acAuto ? null : armorClass({ ...c, acAuto: true }));
+
+	function workItOut() {
+		if (!workedOut) return;
+		session.mutate(`AC ${c.ac} → ${workedOut.total}, worked out from your armor`, (d) => (d.acAuto = true));
+		onclose();
+	}
 
 	function clearAdjustment() {
 		session.mutate(`AC adjustment cleared`, (d) => (d.acAdjust = 0));
@@ -45,8 +53,15 @@
 	<p class="muted small">
 		{c.acAuto
 			? 'Changes here are a temporary adjustment on top of your armor, for things like the Shield spell or cover.'
-			: 'Changes here update the AC you entered. Magic item bonuses are added on top.'}
+			: 'You entered this AC yourself, so armor and shields you put on don’t change it. Other magic item bonuses are added on top.'}
 	</p>
+	{#if workedOut}
+		<div class="auto">
+			<p><b>From your armor: AC {workedOut.total}</b></p>
+			<p class="muted small">{formula(workedOut.parts)}</p>
+			<button type="button" onclick={workItOut}>Work it out from my armor</button>
+		</div>
+	{/if}
 	<form onsubmit={save}>
 		<div class="row">
 			<button type="button" aria-label="Lower AC by 1" onclick={() => step(-1)}>−</button>
@@ -101,6 +116,24 @@
 		font-family: var(--font-display);
 		font-size: 36px;
 		font-weight: 900;
+	}
+
+	.auto {
+		margin-top: 14px;
+		padding: 12px 14px;
+		border: 1px solid var(--color-border);
+		border-radius: 14px;
+	}
+
+	.auto button {
+		width: 100%;
+		min-height: 44px;
+		margin-top: 10px;
+		border-radius: 12px;
+		border: 1.5px solid var(--color-accent);
+		background: var(--color-surface);
+		color: var(--color-accent);
+		font-weight: 700;
 	}
 
 	.small {

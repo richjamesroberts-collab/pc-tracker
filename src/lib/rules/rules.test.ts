@@ -741,6 +741,15 @@ describe('armor class', () => {
 		expect(armorClass(c).total).toBe(18);
 	});
 
+	it('counts +1 half plate once AC is worked out instead of entered', () => {
+		const plate = armor('+1 Half Plate Armor', 'medium', 15, { effects: { ac: 1 } });
+		const c = pc({ acAuto: false, acBase: 19, abilities: scores({ dex: 20 }), items: [plate] });
+		expect(armorClass(c).total).toBe(19);
+		const auto = armorClass({ ...c, acAuto: true });
+		expect(auto.total).toBe(18);
+		expect(formula(auto.parts)).toBe('16 (+1 Half Plate Armor) +2 (DEX (max 2))');
+	});
+
 	it('sets AC through the adjustment in auto mode and the base in manual mode', () => {
 		const auto = pc({ abilities: scores({ dex: 14 }) });
 		setAcTotal(auto, 17);
